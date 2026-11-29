@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_CHANNEL: stable
+  DART_DEFINES: >-
+    --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }}
+    --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+
+jobs:
+  analyze:
+    name: Análise e testes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get
+      - name: Verificar formatação de nomes proibidos
+        run: |
+          if grep -rniE 'stremio|strem\.io|nuvio|netflix' --exclude-dir=.git --exclude-dir=build --exclude=ci.yml . ; then
+            echo "::error::Referências proibidas encontradas"; exit 1; fi
+      - run: flutter analyze
+      - run: flutter test
+
+  web-preview:
+    name: Pré-visualização web
+    runs-on: ubuntu-latest
+    needs: analyze
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+      - name: Ativar plataforma web (só para a pré-visualização)
+        run: flutter create --platforms web --org app --project-name vinovim .
+      - run: flutter pub get
+      - run: flutter build web --release --base-href / $DART_DEFINES
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vinovim-web-preview
+          path: build/web
+          retention-days: 7

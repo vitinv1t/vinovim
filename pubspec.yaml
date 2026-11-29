@@ -1,0 +1,47 @@
+name: vinovim
+description: "VINOVIM — descoberta e reprodução multimédia com addons."
+publish_to: 'none'
+
+version: 2.0.0+200000
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.1.4
+  supabase_flutter: ^2.18.3
+  media_kit: ^1.2.6
+  media_kit_video: ^2.0.1
+  media_kit_libs_video: ^1.0.7
+  http: ^1.6.0
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/branding/symbol/vinovim-symbol.png
+    - assets/branding/wordmark/vinovim-wordmark-white.png
+    - assets/branding/mascot/vini-happy.png
+    - assets/branding/mascot/vini-sad.png
+    - assets/branding/mascot/vini-sleepy.png
+    - assets/branding/mascot/vini-popcorn.png
+    - assets/branding/mascot/vini-hmm.png
+    - assets/branding/mascot/vini-love.png
+    - assets/branding/mascot/vini-cinema.png
+  fonts:
+    - family: Sora
+      fonts:
+        - asset: assets/fonts/Sora.ttf
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf

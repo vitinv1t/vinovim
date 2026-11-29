@@ -1,0 +1,157 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:vinovim/core/widgets/vv_widgets.dart';
+import 'package:vinovim/features/catalog/catalog_components.dart';
+import 'package:vinovim/features/catalog/catalog_repository.dart';
+
+import 'search_repository.dart';
+
+/// Searches every addon catalog that supports search.
+class SearchScreen extends ConsumerStatefulWidget {
+  const SearchScreen({super.key});
+
+  @override
+  ConsumerState<SearchScreen> createState() => _SearchScreenState();
+}
+
+class _SearchScreenState extends ConsumerState<SearchScreen> {
+  final _controller = TextEditingController();
+  Timer? _debounce;
+  String _query = '';
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 450), () {
+      if (mounted) setState(() => _query = value.trim());
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pad = VvLayout.hPad(context);
+    final searchable = ref.watch(searchableCatalogsProvider);
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(pad, 24, pad, 8),
+              child: Text('Pesquisar', style: Theme.of(context).textTheme.headlineMedium),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(pad, 8, pad, 4),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: TextField(
+                  controller: _controller,
+                  autofocus: VvLayout.isWide(context),
+                  textInputAction: TextInputAction.search,
+                  onChanged: _onChanged,
+                  onSubmitted: (v) {
+                    _debounce?.cancel();
+                    setState(() => _query = v.trim());
+                  },
+                  decoration: InputDecoration(
+                    hintText: 'Filmes, séries, canais…',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: _controller.text.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Limpar',
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: () {
+                              _controller.clear();
+                              setState(() => _query = '');
+                            },
+                          ),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: searchable.when(
+                loading: () => const LoadingView(),
+                error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(searchableCatalogsProvider)),
+                data: (catalogs) {
+                  if (catalogs.isEmpty) {
+                    return MascotMessage(
+                      image: VvAssets.viniHmm,
+                      title: 'Pesquisa indisponível',
+                      message: 'Nenhum addon instalado permite pesquisar. Instala um addon com catálogos pesquisáveis.',
+                      action: FilledButton(onPressed: () => context.push('/addons'), child: const Text('Gerir addons')),
+                    );
+                  }
+                  if (_query.length < 2) {
+                    return const MascotMessage(
+                      image: VvAssets.viniCinema,
+                      title: 'O que vamos ver?',
+                      message: 'Escreve pelo menos duas letras para pesquisar.',
+                    );
+                  }
+                  return _Results(query: _query);
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Results extends ConsumerWidget {
+  const _Results({required this.query});
+
+  final String query;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final results = ref.watch(searchProvider(query));
+    return results.when(
+      loading: () => const LoadingView(),
+      error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(searchProvider(query))),
+      data: (groups) {
+        final withResults = groups.where((g) => g.results.isNotEmpty).toList();
+        if (withResults.isEmpty) {
+          return MascotMessage(
+            image: VvAssets.viniSad,
+            title: 'Sem resultados',
+            message: 'Não encontrámos nada para “$query”.',
+          );
+        }
+        return ListView.builder(
+          padding: const EdgeInsets.only(bottom: 32),
+          itemCount: withResults.length,
+          itemBuilder: (_, i) {
+            final g = withResults[i];
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SectionHeader(
+                  '${contentTypeLabel(g.catalog.catalog.type)} · ${g.catalog.title}',
+                  subtitle: g.catalog.addon.manifest.name,
+                ),
+                PosterStrip(
+                  itemCount: g.results.length,
+                  itemBuilder: (_, j) => PosterCard(meta: g.results[j]),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+}
