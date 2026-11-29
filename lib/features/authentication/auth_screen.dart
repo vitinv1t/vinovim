@@ -7,6 +7,7 @@ import 'package:vinovim/engines/sync_engine/backend.dart';
 import 'package:vinovim/engines/sync_engine/local_store.dart';
 import 'package:vinovim/core/theme/vv_colors.dart';
 import 'package:vinovim/core/widgets/vv_widgets.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// Preference key: the user chose to use the app without an account.
 const String authSkippedKey = 'auth.skipped';
@@ -41,8 +42,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     if (client == null) return;
     final email = _email.text.trim();
     final password = _password.text;
-    if (!email.contains('@')) return setState(() => _error = 'Escreve um email válido.');
-    if (password.length < 6) return setState(() => _error = 'A palavra-passe precisa de pelo menos 6 caracteres.');
+    if (!email.contains('@')) return setState(() => _error = tr('Escreve um email válido.'));
+    if (password.length < 6) return setState(() => _error = tr('A palavra-passe precisa de pelo menos 6 caracteres.'));
     setState(() {
       _busy = true;
       _error = null;
@@ -56,7 +57,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           data: {if (_name.text.trim().isNotEmpty) 'name': _name.text.trim()},
         );
         if (res.session == null) {
-          setState(() => _info = 'Conta criada. Confirma o teu email e depois entra.');
+          setState(() => _info = tr('Conta criada. Confirma o teu email e depois entra.'));
           return;
         }
       } else {
@@ -74,9 +75,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   static String _authMessage(AuthException e) {
     final m = e.message.toLowerCase();
-    if (m.contains('invalid login')) return 'Email ou palavra-passe incorretos.';
-    if (m.contains('already registered')) return 'Já existe uma conta com este email.';
-    if (m.contains('email not confirmed')) return 'Confirma primeiro o teu email.';
+    if (m.contains('invalid login')) return tr('Email ou palavra-passe incorretos.');
+    if (m.contains('already registered')) return tr('Já existe uma conta com este email.');
+    if (m.contains('email not confirmed')) return tr('Confirma primeiro o teu email.');
     return e.message;
   }
 
@@ -97,19 +98,19 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         children: [
           Image.asset(VvAssets.wordmark, height: 30, alignment: Alignment.centerLeft),
           const SizedBox(height: 28),
-          Text(_signUp ? 'Criar conta' : 'Entrar', style: t.headlineLarge),
+          Text(_signUp ? tr('Criar conta') : tr('Entrar'), style: t.headlineLarge),
           const SizedBox(height: 6),
-          Text('A tua lista, perfis e progresso sincronizados em todos os dispositivos.', style: t.bodyMedium),
+          Text(tr('A tua lista, perfis e progresso sincronizados em todos os dispositivos.'), style: t.bodyMedium),
           const SizedBox(height: 24),
           if (_signUp) ...[
-            TextField(controller: _name, decoration: const InputDecoration(hintText: 'Nome'), textInputAction: TextInputAction.next),
+            TextField(controller: _name, decoration: InputDecoration(hintText: tr('Nome')), textInputAction: TextInputAction.next),
             const SizedBox(height: 12),
           ],
           TextField(
             controller: _email,
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
-            decoration: const InputDecoration(hintText: 'Email'),
+            decoration: InputDecoration(hintText: tr('Email')),
             textInputAction: TextInputAction.next,
           ),
           const SizedBox(height: 12),
@@ -117,7 +118,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             controller: _password,
             obscureText: true,
             autofillHints: const [AutofillHints.password],
-            decoration: const InputDecoration(hintText: 'Palavra-passe'),
+            decoration: InputDecoration(hintText: tr('Palavra-passe')),
             onSubmitted: (_) => _submit(),
           ),
           if (_error != null) ...[
@@ -133,7 +134,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             onPressed: _busy ? null : _submit,
             child: _busy
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(_signUp ? 'Criar conta' : 'Entrar'),
+                : Text(_signUp ? tr('Criar conta') : tr('Entrar')),
           ),
           const SizedBox(height: 8),
           TextButton(
@@ -142,10 +143,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               _error = null;
               _info = null;
             }),
-            child: Text(_signUp ? 'Já tenho conta' : 'Criar uma conta'),
+            child: Text(_signUp ? tr('Já tenho conta') : tr('Criar uma conta')),
           ),
           const Divider(height: 32),
-          OutlinedButton(onPressed: _busy ? null : _skip, child: const Text('Continuar sem conta')),
+          OutlinedButton(onPressed: _busy ? null : _skip, child: Text(tr('Continuar sem conta'))),
         ],
       ),
     );

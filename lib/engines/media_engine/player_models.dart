@@ -1,3 +1,5 @@
+import 'package:vinovim/core/i18n/i18n.dart';
+
 /// Everything the player needs to play one source and save progress.
 class PlayerArgs {
   const PlayerArgs({
@@ -35,7 +37,7 @@ class PlayerArgs {
 
   String get heading {
     if (season != null && episode != null) {
-      return '$title · T$season E$episode';
+      return '$title · ${tr('T{s} · E{e}', {'s': season, 'e': episode})}';
     }
     return title;
   }

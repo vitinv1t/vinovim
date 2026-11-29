@@ -11,6 +11,7 @@ import 'package:vinovim/features/library/watch_progress_repository.dart';
 
 import 'package:vinovim/engines/metadata_engine/meta_details_models.dart';
 import 'package:vinovim/engines/metadata_engine/meta_details_repository.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// Details of a title: artwork, information, episodes and sources.
 class MetaDetailsScreen extends ConsumerWidget {
@@ -31,7 +32,7 @@ class MetaDetailsScreen extends ConsumerWidget {
         leading: Padding(
           padding: const EdgeInsets.all(6),
           child: IconButton.filledTonal(
-            tooltip: 'Voltar',
+            tooltip: tr('Voltar'),
             onPressed: () => context.canPop() ? context.pop() : context.go('/home'),
             icon: const Icon(Icons.arrow_back_rounded),
           ),
@@ -117,8 +118,8 @@ class _DetailsBodyState extends ConsumerState<_DetailsBody> {
         ],
         if (meta.directors.isNotEmpty || meta.cast.isNotEmpty) ...[
           const SizedBox(height: 14),
-          if (meta.directors.isNotEmpty) _Credit('Realização', meta.directors.take(3).join(', ')),
-          if (meta.cast.isNotEmpty) _Credit('Elenco', meta.cast.take(6).join(', ')),
+          if (meta.directors.isNotEmpty) _Credit(tr('Realização'), meta.directors.take(3).join(', ')),
+          if (meta.cast.isNotEmpty) _Credit(tr('Elenco'), meta.cast.take(6).join(', ')),
         ],
         const SizedBox(height: 20),
         Wrap(
@@ -134,7 +135,7 @@ class _DetailsBodyState extends ConsumerState<_DetailsBody> {
             OutlinedButton.icon(
               onPressed: () => ref.read(libraryProvider.notifier).toggle(meta),
               icon: Icon(inList ? Icons.check_rounded : Icons.add_rounded),
-              label: Text(inList ? 'Na minha lista' : 'Minha lista'),
+              label: Text(inList ? tr('Na minha lista') : tr('Minha lista')),
             ),
           ],
         ),
@@ -190,7 +191,7 @@ class _DetailsBodyState extends ConsumerState<_DetailsBody> {
             sliver: SliverToBoxAdapter(
               child: Row(
                 children: [
-                  Text('Episódios', style: t.titleLarge),
+                  Text(tr('Episódios'), style: t.titleLarge),
                   const Spacer(),
                   if (seasons.length > 1)
                     DropdownButton<int>(
@@ -200,7 +201,7 @@ class _DetailsBodyState extends ConsumerState<_DetailsBody> {
                       dropdownColor: VvColors.surfaceHigh,
                       items: [
                         for (final s in seasons)
-                          DropdownMenuItem(value: s, child: Text(s == 0 ? 'Especiais' : 'Temporada $s')),
+                          DropdownMenuItem(value: s, child: Text(s == 0 ? tr('Especiais') : tr('Temporada {n}', {'n': s}))),
                       ],
                       onChanged: (s) => setState(() => _season = s),
                     ),
@@ -232,14 +233,14 @@ class _DetailsBodyState extends ConsumerState<_DetailsBody> {
   String _resumeLabel(String contentId, String videoId) {
     final progress = ref.watch(progressProvider((contentId: contentId, videoId: videoId)));
     if (progress != null && progress.resumable) {
-      return 'Continuar (${formatDuration(Duration(milliseconds: progress.positionMs))})';
+      return tr('Continuar ({time})', {'time': formatDuration(Duration(milliseconds: progress.positionMs))});
     }
-    return 'Ver agora';
+    return tr('Ver agora');
   }
 
   void _showSources(BuildContext context, MetaDetail meta, MetaVideo? video) {
     final wide = VvLayout.isWide(context);
-    final title = video == null ? 'Fontes' : '${video.label} · ${video.title}';
+    final title = video == null ? tr('Fontes') : '${video.label} · ${video.title}';
     final content = Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
       child: Column(
@@ -247,7 +248,7 @@ class _DetailsBodyState extends ConsumerState<_DetailsBody> {
         children: [
           Text(title, style: Theme.of(context).textTheme.titleLarge, maxLines: 2),
           const SizedBox(height: 4),
-          Text('Escolhe uma fonte para reproduzir.', style: Theme.of(context).textTheme.bodySmall),
+          Text(tr('Escolhe uma fonte para reproduzir.'), style: Theme.of(context).textTheme.bodySmall),
           Expanded(child: StreamsPanel(meta: meta, video: video)),
         ],
       ),

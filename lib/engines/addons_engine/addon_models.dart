@@ -1,4 +1,5 @@
 import 'package:vinovim/core/utils/json.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// An extra parameter a catalog accepts (`search`, `genre`, `skip`, …).
 class CatalogExtra {
@@ -93,7 +94,7 @@ class AddonManifest {
     final id = jsonString(json['id']);
     final name = jsonString(json['name']);
     if (id == null || name == null) {
-      throw const FormatException('Manifest inválido: faltam "id" ou "name".');
+      throw FormatException(tr('Manifest inválido: faltam "id" ou "name".'));
     }
     final resources = <ManifestResource>[];
     for (final entry in jsonList(json['resources'])) {

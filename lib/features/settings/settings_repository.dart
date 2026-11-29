@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:vinovim/engines/sync_engine/local_store.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// Device playback preferences.
 class AppSettings {
@@ -27,14 +28,14 @@ class AppSettings {
 }
 
 /// Languages offered for automatic subtitles (code prefix → label).
-const Map<String, String> subtitleLanguages = {
-  '': 'Desligadas',
-  'por': 'Português',
-  'pob': 'Português (Brasil)',
-  'eng': 'Inglês',
-  'spa': 'Espanhol',
-  'fre': 'Francês',
-};
+Map<String, String> get subtitleLanguages => {
+      '': tr('Desligadas'),
+      'por': tr('Português'),
+      'pob': tr('Português (Brasil)'),
+      'eng': tr('Inglês'),
+      'spa': tr('Espanhol'),
+      'fre': tr('Francês'),
+    };
 
 final settingsProvider = NotifierProvider<SettingsController, AppSettings>(SettingsController.new);
 

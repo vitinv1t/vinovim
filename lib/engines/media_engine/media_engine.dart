@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// Position of a playback at one moment.
 class PlaybackSnapshot {
@@ -142,16 +143,17 @@ class MediaEngine {
   }
 }
 
-/// Portuguese name for ISO 639 codes commonly used by media and subtitle addons.
+/// Name, in the interface language, of ISO 639 codes commonly used by media
+/// and subtitle addons.
 String languageName(String code) => switch (code.toLowerCase()) {
-      'por' || 'pt' || 'pt-pt' => 'Português',
-      'pob' || 'pt-br' || 'ptbr' => 'Português (Brasil)',
-      'eng' || 'en' => 'Inglês',
-      'spa' || 'es' => 'Espanhol',
-      'fre' || 'fra' || 'fr' => 'Francês',
-      'ger' || 'deu' || 'de' => 'Alemão',
-      'ita' || 'it' => 'Italiano',
-      'jpn' || 'ja' => 'Japonês',
+      'por' || 'pt' || 'pt-pt' => tr('Português'),
+      'pob' || 'pt-br' || 'ptbr' => tr('Português (Brasil)'),
+      'eng' || 'en' => tr('Inglês'),
+      'spa' || 'es' => tr('Espanhol'),
+      'fre' || 'fra' || 'fr' => tr('Francês'),
+      'ger' || 'deu' || 'de' => tr('Alemão'),
+      'ita' || 'it' => tr('Italiano'),
+      'jpn' || 'ja' => tr('Japonês'),
       _ => code,
     };
 
@@ -161,5 +163,5 @@ String trackName(String? title, String? language, String id) {
     if (language != null && language.isNotEmpty) languageName(language),
     if (title != null && title.isNotEmpty) title,
   ];
-  return parts.isEmpty ? 'Faixa $id' : parts.join(' · ');
+  return parts.isEmpty ? tr('Faixa {id}', {'id': id}) : parts.join(' · ');
 }

@@ -1,5 +1,6 @@
 import 'package:vinovim/core/utils/json.dart';
 import 'package:vinovim/engines/metadata_engine/catalog_models.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// Playback progress of one title / episode.
 class WatchProgress {
@@ -24,7 +25,7 @@ class WatchProgress {
         videoId: jsonString(json['video_id']) ?? '',
         season: jsonInt(json['season']),
         episode: jsonInt(json['episode']),
-        title: jsonString(json['title']) ?? 'Sem título',
+        title: jsonString(json['title']) ?? tr('Sem título'),
         episodeTitle: jsonString(json['episode_title']),
         poster: jsonString(json['poster_url']),
         positionMs: jsonInt(json['position_ms']) ?? 0,
@@ -53,7 +54,7 @@ class WatchProgress {
 
   String get subtitle {
     if (season != null && episode != null) {
-      final label = 'T$season · E$episode';
+      final label = tr('T{s} · E{e}', {'s': season, 'e': episode});
       return episodeTitle == null ? label : '$label · $episodeTitle';
     }
     return episodeTitle ?? '';

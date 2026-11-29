@@ -7,6 +7,7 @@ import 'package:vinovim/engines/metadata_engine/meta_details_repository.dart';
 import 'package:vinovim/features/discover/catalog_components.dart';
 import 'package:vinovim/features/library/watch_progress_models.dart';
 import 'package:vinovim/features/library/watch_progress_repository.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// "Continuar a ver": landscape cards with the time left. Hidden when empty.
 class ContinueWatchingRow extends ConsumerWidget {
@@ -26,7 +27,7 @@ class ContinueWatchingRow extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeader('Continuar a ver'),
+        SectionHeader(tr('Continuar a ver')),
         SizedBox(
           height: width * 9 / 16,
           child: ListView.separated(
@@ -61,11 +62,11 @@ class _ContinueCardState extends ConsumerState<ContinueCard> {
     final remove = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Remover de “Continuar a ver”?'),
+        title: Text(tr('Remover de “Continuar a ver”?')),
         content: Text(e.title),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Remover')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Cancelar'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Remover'))),
         ],
       ),
     );
@@ -131,7 +132,7 @@ class _ContinueCardState extends ConsumerState<ContinueCard> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (e.season != null && e.episode != null)
-                        Text('T${e.season} E${e.episode}',
+                        Text(tr('T{s} · E{e}', {'s': e.season, 'e': e.episode}),
                             style: t.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
                       Text(e.title,
                           maxLines: 1,
@@ -170,7 +171,7 @@ String? timeLeftLabel(WatchProgress e) {
   final left = Duration(milliseconds: (e.durationMs - e.positionMs).clamp(0, e.durationMs));
   final h = left.inHours;
   final m = left.inMinutes.remainder(60);
-  if (h > 0) return 'Faltam $h h ${m.toString().padLeft(2, '0')} min';
-  if (m > 0) return 'Faltam $m min';
-  return 'A terminar';
+  if (h > 0) return tr('Faltam {h} h {m} min', {'h': h, 'm': m.toString().padLeft(2, '0')});
+  if (m > 0) return tr('Faltam {m} min', {'m': m});
+  return tr('A terminar');
 }

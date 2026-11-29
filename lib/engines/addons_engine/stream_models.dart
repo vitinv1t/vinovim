@@ -1,5 +1,6 @@
 import 'package:vinovim/core/utils/json.dart';
 import 'package:vinovim/engines/addons_engine/addon_models.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// A playable source returned by a stream addon.
 class StreamSource {
@@ -48,9 +49,9 @@ class StreamSource {
   }
 
   String get unsupportedReason {
-    if (infoHash != null) return 'Torrent — não suportado nesta versão';
-    if (externalUrl != null) return 'Link externo — não suportado';
-    return 'Formato não suportado';
+    if (infoHash != null) return tr('Torrent — não suportado nesta versão');
+    if (externalUrl != null) return tr('Link externo — não suportado');
+    return tr('Formato não suportado');
   }
 }
 

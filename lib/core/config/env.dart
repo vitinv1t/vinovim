@@ -7,6 +7,9 @@ abstract final class Env {
   static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const String supabasePublishableKey =
       String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  /// The Movie Database key (API key or read access token): translated
+  /// synopses. Empty disables the lookup.
+  static const String tmdbApiKey = String.fromEnvironment('TMDB_API_KEY');
   static const String appVersion =
       String.fromEnvironment('APP_VERSION', defaultValue: '2.0.0');
 

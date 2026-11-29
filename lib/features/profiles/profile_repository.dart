@@ -6,6 +6,7 @@ import 'package:vinovim/core/utils/ids.dart';
 import 'package:vinovim/engines/sync_engine/local_store.dart';
 
 import 'package:vinovim/features/profiles/profile_models.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 final profilesProvider =
     AsyncNotifierProvider<ProfilesController, List<Profile>>(ProfilesController.new);
@@ -86,14 +87,14 @@ class ProfilesController extends AsyncNotifier<List<Profile>> {
 
   static String _cleanName(String name) {
     final trimmed = name.trim();
-    if (trimmed.isEmpty) throw const ProfileException('Escreve um nome para o perfil.');
-    if (trimmed.length > 32) throw const ProfileException('O nome pode ter no máximo 32 caracteres.');
+    if (trimmed.isEmpty) throw ProfileException(tr('Escreve um nome para o perfil.'));
+    if (trimmed.length > 32) throw ProfileException(tr('O nome pode ter no máximo 32 caracteres.'));
     return trimmed;
   }
 
   Future<Profile> create({required String name, String avatar = '0', bool isKids = false}) async {
     if (_current.length >= maxProfiles) {
-      throw const ProfileException('Podes ter no máximo $maxProfiles perfis.');
+      throw ProfileException(tr('Podes ter no máximo {n} perfis.', {'n': maxProfiles}));
     }
     final clean = _cleanName(name);
     final client = _client;
@@ -103,7 +104,7 @@ class ProfilesController extends AsyncNotifier<List<Profile>> {
         profile = await _insertRemote(client, clean, avatar, isKids);
       } on PostgrestException catch (e) {
         if (e.message.contains('profile_limit_reached')) {
-          throw const ProfileException('Podes ter no máximo $maxProfiles perfis.');
+          throw ProfileException(tr('Podes ter no máximo {n} perfis.', {'n': maxProfiles}));
         }
         rethrow;
       }
@@ -136,7 +137,7 @@ class ProfilesController extends AsyncNotifier<List<Profile>> {
 
   Future<void> delete(Profile profile) async {
     if (profile.isDefault) {
-      throw const ProfileException('O perfil principal não pode ser apagado.');
+      throw ProfileException(tr('O perfil principal não pode ser apagado.'));
     }
     final list = _current.where((p) => p.id != profile.id).toList();
     final client = _client;

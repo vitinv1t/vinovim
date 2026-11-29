@@ -1,5 +1,6 @@
 import 'package:vinovim/core/utils/json.dart';
 import 'package:vinovim/engines/metadata_engine/catalog_models.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// An episode (or any playable video) of a title.
 class MetaVideo {
@@ -15,7 +16,7 @@ class MetaVideo {
 
   factory MetaVideo.fromJson(JsonMap json) => MetaVideo(
         id: jsonString(json['id']) ?? '',
-        title: jsonString(json['title']) ?? jsonString(json['name']) ?? 'Episódio',
+        title: jsonString(json['title']) ?? jsonString(json['name']) ?? tr('Episódio'),
         season: jsonInt(json['season']),
         episode: jsonInt(json['episode'] ?? json['number']),
         released: jsonDate(json['released'] ?? json['firstAired']),
@@ -32,7 +33,7 @@ class MetaVideo {
   final String? overview;
 
   String get label {
-    if (season != null && episode != null) return 'T$season · E$episode';
+    if (season != null && episode != null) return tr('T{s} · E{e}', {'s': season, 'e': episode});
     if (episode != null) return 'E$episode';
     return title;
   }

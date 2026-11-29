@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:vinovim/core/theme/vv_colors.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// Brand image paths bundled with the app.
 abstract final class VvAssets {
@@ -72,9 +73,6 @@ abstract final class VvLayout {
   static const double posterWidth = 148;
   static const double wideBreakpoint = 840;
 
-  /// Width of the desktop side navigation.
-  static const double railWidth = 96;
-
   /// Height of the floating phone navigation bar, margins included.
   static const double bottomBarSpace = 96;
 
@@ -82,10 +80,13 @@ abstract final class VvLayout {
 
   static double hPad(BuildContext context) => isWide(context) ? 48 : 18;
 
+  /// Space kept free under the floating top navigation on wide windows.
+  static double topInset(BuildContext context) => isWide(context) ? 96 : 0;
+
   /// Poster width for rows: about six per row on desktop, three on phones.
   static double posterWidthOf(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    if (isWide(context)) return ((width - railWidth - 96) / 6.2).clamp(150.0, 240.0);
+    if (isWide(context)) return ((width - 96) / 6.6).clamp(150.0, 240.0);
     return ((width - 36) / 2.9).clamp(104.0, 150.0);
   }
 
@@ -185,14 +186,14 @@ class ErrorView extends StatelessWidget {
   Widget build(BuildContext context) => MascotMessage(
         image: VvAssets.viniSad,
         compact: compact,
-        title: 'Algo correu mal',
+        title: tr('Algo correu mal'),
         message: describeError(error),
         action: onRetry == null
             ? null
             : OutlinedButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Tentar de novo'),
+                label: Text(tr('Tentar de novo')),
               ),
       );
 }
@@ -202,7 +203,7 @@ String describeError(Object error) {
   final text = error.toString();
   if (text.startsWith('Exception: ')) return text.substring('Exception: '.length);
   if (text.contains('SocketException') || text.contains('Failed host lookup')) {
-    return 'Sem ligação à internet.';
+    return tr('Sem ligação à internet.');
   }
   return text.length > 220 ? '${text.substring(0, 220)}…' : text;
 }

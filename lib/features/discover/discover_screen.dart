@@ -8,6 +8,7 @@ import 'package:vinovim/engines/addons_engine/addon_http_client.dart';
 import 'package:vinovim/features/discover/catalog_components.dart';
 import 'package:vinovim/engines/metadata_engine/catalog_models.dart';
 import 'package:vinovim/engines/metadata_engine/catalog_repository.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// "Descobrir": browse any catalog with type, catalog and genre filters and
 /// endless scrolling.
@@ -28,9 +29,9 @@ class DiscoverScreen extends ConsumerWidget {
           data: (list) => list.isEmpty
               ? MascotMessage(
                   image: VvAssets.viniHmm,
-                  title: 'Ainda não há catálogos',
-                  message: 'Instala um addon com catálogos para começares a explorar.',
-                  action: FilledButton(onPressed: () => context.push('/addons'), child: const Text('Gerir addons')),
+                  title: tr('Ainda não há catálogos'),
+                  message: tr('Instala um addon com catálogos para começares a explorar.'),
+                  action: FilledButton(onPressed: () => context.push('/addons'), child: Text(tr('Gerir addons'))),
                 )
               : _CatalogBrowser(catalogs: list, initialKey: initialKey),
         ),
@@ -151,8 +152,8 @@ class _CatalogBrowserState extends ConsumerState<_CatalogBrowser> {
       controller: _scroll,
       slivers: [
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(pad, 24, pad, 8),
-          sliver: SliverToBoxAdapter(child: Text('Descobrir', style: t.headlineMedium)),
+          padding: EdgeInsets.fromLTRB(pad, 24 + VvLayout.topInset(context), pad, 8),
+          sliver: SliverToBoxAdapter(child: Text(tr('Descobrir'), style: t.headlineMedium)),
         ),
         SliverToBoxAdapter(
           child: _ChipRow(
@@ -196,7 +197,7 @@ class _CatalogBrowserState extends ConsumerState<_CatalogBrowser> {
             child: _ChipRow(
               children: [
                 FilterChip(
-                  label: const Text('Todos os géneros'),
+                  label: Text(tr('Todos os géneros')),
                   selected: _genre == null,
                   onSelected: (_) {
                     if (_genre == null) return;
@@ -238,9 +239,9 @@ class _CatalogBrowserState extends ConsumerState<_CatalogBrowser> {
     }
     if (_loading) return const SizedBox(height: 120, child: LoadingView());
     if (_done && _items.isEmpty) {
-      return const SizedBox(
+      return SizedBox(
         height: 380,
-        child: MascotMessage(image: VvAssets.viniSleepy, compact: true, title: 'Nada por aqui', message: 'Este catálogo não tem títulos para este filtro.'),
+        child: MascotMessage(image: VvAssets.viniSleepy, compact: true, title: tr('Nada por aqui'), message: tr('Este catálogo não tem títulos para este filtro.')),
       );
     }
     return SizedBox(height: VvLayout.endSpace(context));

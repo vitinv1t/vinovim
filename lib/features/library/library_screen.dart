@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:vinovim/core/i18n/i18n.dart';
 import 'package:vinovim/core/theme/vv_colors.dart';
 import 'package:vinovim/core/widgets/vv_widgets.dart';
 import 'package:vinovim/features/discover/catalog_components.dart';
@@ -14,12 +15,15 @@ import 'package:vinovim/features/library/watch_progress_repository.dart';
 enum _View { saved, history }
 
 enum _Sort {
-  recent('Adicionados recentemente'),
-  title('Título (A–Z)'),
-  year('Ano de lançamento');
+  recent,
+  title,
+  year;
 
-  const _Sort(this.label);
-  final String label;
+  String get label => switch (this) {
+        _Sort.recent => tr('Adicionados recentemente'),
+        _Sort.title => tr('Título (A–Z)'),
+        _Sort.year => tr('Ano de lançamento'),
+      };
 }
 
 /// Saved titles ("Minha lista") and viewing history of the active profile.
@@ -51,9 +55,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           data: (items) => CustomScrollView(
             slivers: [
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(pad, wide ? 40 : 20, pad, 0),
+                padding: EdgeInsets.fromLTRB(pad, (wide ? 40 : 20) + VvLayout.topInset(context), pad, 0),
                 sliver: SliverToBoxAdapter(
-                  child: Text('Biblioteca', style: wide ? t.displaySmall : t.headlineLarge),
+                  child: Text(tr('Biblioteca'), style: wide ? t.displaySmall : t.headlineLarge),
                 ),
               ),
               SliverPadding(
@@ -64,8 +68,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     runSpacing: 10,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      _Segment(label: 'Guardados', selected: _view == _View.saved, onTap: () => setState(() => _view = _View.saved)),
-                      _Segment(label: 'Histórico', selected: _view == _View.history, onTap: () => setState(() => _view = _View.history)),
+                      _Segment(label: tr('Guardados'), selected: _view == _View.saved, onTap: () => setState(() => _view = _View.saved)),
+                      _Segment(label: tr('Histórico'), selected: _view == _View.history, onTap: () => setState(() => _view = _View.history)),
                     ],
                   ),
                 ),
@@ -88,9 +92,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           child: MascotMessage(
             image: VvAssets.viniLove,
             compact: true,
-            title: 'Ainda não guardaste nada',
-            message: 'Usa “Minha lista” num filme ou série para o encontrares aqui.',
-            action: FilledButton(onPressed: () => context.go('/discover'), child: const Text('Descobrir')),
+            title: tr('Ainda não guardaste nada'),
+            message: tr('Usa “Minha lista” num filme ou série para o encontrares aqui.'),
+            action: FilledButton(onPressed: () => context.go('/discover'), child: Text(tr('Descobrir'))),
           ),
         ),
       ];
@@ -113,7 +117,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               _SortMenu(value: _sort, onChanged: (s) => setState(() => _sort = s)),
               if (types.length > 1) ...[
                 const SizedBox(width: 4),
-                ChoiceChip(label: const Text('Tudo'), selected: _type == null, onSelected: (_) => setState(() => _type = null)),
+                ChoiceChip(label: Text(tr('Tudo')), selected: _type == null, onSelected: (_) => setState(() => _type = null)),
                 for (final type in types)
                   ChoiceChip(
                     label: Text(contentTypeLabel(type)),
@@ -126,7 +130,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         ),
       ),
       SliverToBoxAdapter(
-        child: SectionHeader('Minha lista', subtitle: countLabel(shown.length, 'título', 'títulos')),
+        child: SectionHeader(tr('Minha lista'), subtitle: countLabel(shown.length, '{n} título', '{n} títulos')),
       ),
       _grid(
         context,
@@ -151,13 +155,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     ];
     if (latest.isEmpty) {
       return [
-        const SliverFillRemaining(
+        SliverFillRemaining(
           hasScrollBody: false,
           child: MascotMessage(
             image: VvAssets.viniSleepy,
             compact: true,
-            title: 'Sem histórico',
-            message: 'O que vires aparece aqui, com o ponto onde paraste.',
+            title: tr('Sem histórico'),
+            message: tr('O que vires aparece aqui, com o ponto onde paraste.'),
           ),
         ),
       ];
@@ -165,7 +169,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     return [
       const SliverToBoxAdapter(child: ContinueWatchingRow()),
       SliverToBoxAdapter(
-        child: SectionHeader('Vistos recentemente', subtitle: countLabel(latest.length, 'título', 'títulos')),
+        child: SectionHeader(tr('Vistos recentemente'), subtitle: countLabel(latest.length, '{n} título', '{n} títulos')),
       ),
       _grid(context, latest.length, (i) {
         final e = latest[i];
@@ -185,11 +189,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final remove = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Remover do histórico?'),
+        title: Text(tr('Remover do histórico?')),
         content: Text(e.title),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Remover')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Cancelar'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Remover'))),
         ],
       ),
     );
@@ -241,7 +245,7 @@ class _SortMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PopupMenuButton<_Sort>(
-        tooltip: 'Ordenar',
+        tooltip: tr('Ordenar'),
         initialValue: value,
         onSelected: onChanged,
         itemBuilder: (_) => [

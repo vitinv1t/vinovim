@@ -1,5 +1,6 @@
 import 'package:vinovim/core/utils/json.dart';
 import 'package:vinovim/engines/addons_engine/addon_models.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// A title as listed in catalogs and search results.
 class MetaPreview {
@@ -19,7 +20,7 @@ class MetaPreview {
   factory MetaPreview.fromJson(JsonMap json, {String? fallbackType}) => MetaPreview(
         id: jsonString(json['id']) ?? jsonString(json['imdb_id']) ?? '',
         type: jsonString(json['type']) ?? fallbackType ?? 'other',
-        name: jsonString(json['name']) ?? jsonString(json['title']) ?? 'Sem título',
+        name: jsonString(json['name']) ?? jsonString(json['title']) ?? tr('Sem título'),
         poster: jsonString(json['poster']),
         background: jsonString(json['background']),
         logo: jsonString(json['logo']),

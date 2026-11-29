@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:vinovim/core/i18n/i18n.dart';
 import 'package:vinovim/core/theme/vv_colors.dart';
 import 'package:vinovim/core/widgets/vv_widgets.dart';
 import 'package:vinovim/engines/metadata_engine/catalog_models.dart';
@@ -270,14 +271,14 @@ class SeeAllButton extends StatelessWidget {
     if (VvLayout.isWide(context)) {
       return TextButton(
         onPressed: onPressed,
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
-          children: [Text('Ver tudo'), SizedBox(width: 2), Icon(Icons.chevron_right_rounded, size: 20)],
+          children: [Text(tr('Ver tudo')), const SizedBox(width: 2), const Icon(Icons.chevron_right_rounded, size: 20)],
         ),
       );
     }
     return IconButton(
-      tooltip: 'Ver tudo',
+      tooltip: tr('Ver tudo'),
       onPressed: onPressed,
       style: IconButton.styleFrom(backgroundColor: VvColors.surfaceHigh, foregroundColor: VvColors.text),
       icon: const Icon(Icons.chevron_right_rounded),
@@ -300,8 +301,8 @@ class CatalogRow extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(
-          '${catalog.title} · $typeLabel',
-          subtitle: 'de ${catalog.addon.manifest.name}',
+          tr('{title} · {type}', {'title': catalog.title, 'type': typeLabel}),
+          subtitle: tr('de {addon}', {'addon': catalog.addon.manifest.name}),
           trailing: SeeAllButton(
             onPressed: () => context.go('/discover?key=${Uri.encodeComponent(catalog.key)}'),
           ),
@@ -310,13 +311,13 @@ class CatalogRow extends ConsumerWidget {
           loading: () => const PosterStripSkeleton(),
           error: (e, _) => Padding(
             padding: EdgeInsets.symmetric(horizontal: pad),
-            child: Text('Não foi possível carregar: ${describeError(e)}',
+            child: Text(tr('Não foi possível carregar: {error}', {'error': describeError(e)}),
                 style: Theme.of(context).textTheme.bodySmall),
           ),
           data: (items) => items.isEmpty
               ? Padding(
                   padding: EdgeInsets.symmetric(horizontal: pad),
-                  child: Text('Sem títulos neste catálogo.', style: Theme.of(context).textTheme.bodySmall),
+                  child: Text(tr('Sem títulos neste catálogo.'), style: Theme.of(context).textTheme.bodySmall),
                 )
               : PosterStrip(
                   itemCount: items.length,
@@ -328,15 +329,12 @@ class CatalogRow extends ConsumerWidget {
   }
 }
 
-/// Portuguese label of a content type.
+/// Label of a content type in the interface language.
 String contentTypeLabel(String type) => switch (type) {
-      'movie' => 'Filmes',
-      'series' => 'Séries',
-      'channel' => 'Canais',
-      'tv' => 'TV',
-      'anime' => 'Anime',
-      _ => type.isEmpty ? 'Outros' : '${type[0].toUpperCase()}${type.substring(1)}',
+      'movie' => tr('Filmes'),
+      'series' => tr('Séries'),
+      'channel' => tr('Canais'),
+      'tv' => tr('TV'),
+      'anime' => tr('Anime'),
+      _ => type.isEmpty ? tr('Outros') : '${type[0].toUpperCase()}${type.substring(1)}',
     };
-
-/// "1 título", "3 títulos": Portuguese count with singular/plural.
-String countLabel(int count, String singular, String plural) => '$count ${count == 1 ? singular : plural}';

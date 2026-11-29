@@ -1,5 +1,6 @@
 import 'package:vinovim/core/utils/json.dart';
 import 'package:vinovim/engines/metadata_engine/catalog_models.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// A title saved to "A minha lista".
 class LibraryItem {
@@ -26,7 +27,7 @@ class LibraryItem {
   factory LibraryItem.fromJson(JsonMap json) => LibraryItem(
         contentId: jsonString(json['content_id']) ?? '',
         type: jsonString(json['content_type']) ?? 'other',
-        title: jsonString(json['title']) ?? 'Sem título',
+        title: jsonString(json['title']) ?? tr('Sem título'),
         poster: jsonString(json['poster_url']),
         background: jsonString(json['background_url']),
         releaseInfo: jsonString(json['release_info']),

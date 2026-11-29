@@ -13,6 +13,7 @@ import 'package:vinovim/engines/addons_engine/stream_models.dart';
 
 import 'package:vinovim/engines/addons_engine/addon_models.dart';
 import 'package:vinovim/engines/addons_engine/addon_transport_urls.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 final addonHttpClientProvider =
     Provider<AddonHttpClient>((ref) => AddonHttpClient(ref.watch(httpClientProvider)));
@@ -40,21 +41,21 @@ class AddonHttpClient {
           .get(uri, headers: const {'Accept': 'application/json'})
           .timeout(_timeout);
     } on TimeoutException {
-      throw const AddonException('O addon demorou demasiado a responder.');
+      throw AddonException(tr('O addon demorou demasiado a responder.'));
     } on http.ClientException catch (e) {
-      throw AddonException('Sem ligação ao addon (${e.message}).');
+      throw AddonException(tr('Sem ligação ao addon ({error}).', {'error': e.message}));
     }
     if (res.statusCode != 200) {
-      throw AddonException('O addon respondeu com o erro ${res.statusCode}.');
+      throw AddonException(tr('O addon respondeu com o erro {code}.', {'code': res.statusCode}));
     }
     final Object? decoded;
     try {
       decoded = jsonDecode(utf8.decode(res.bodyBytes, allowMalformed: true));
     } on FormatException {
-      throw const AddonException('Resposta do addon inválida.');
+      throw AddonException(tr('Resposta do addon inválida.'));
     }
     final map = jsonMap(decoded);
-    if (map == null) throw const AddonException('Resposta do addon inválida.');
+    if (map == null) throw AddonException(tr('Resposta do addon inválida.'));
     return map;
   }
 

@@ -6,6 +6,7 @@ import 'package:vinovim/core/theme/vv_colors.dart';
 import 'package:vinovim/core/widgets/vv_widgets.dart';
 import 'package:vinovim/features/profiles/profile_models.dart';
 import 'package:vinovim/features/profiles/profile_repository.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// Avatar gradients (index stored in `profiles.avatar`).
 const List<List<Color>> avatarPalette = [
@@ -104,7 +105,7 @@ class _ProfilesScreenState extends ConsumerState<ProfilesScreen> {
                   top: 8,
                   left: 8,
                   child: IconButton(
-                    tooltip: 'Voltar',
+                    tooltip: tr('Voltar'),
                     onPressed: () => context.pop(),
                     icon: const Icon(Icons.close_rounded),
                   ),
@@ -120,13 +121,13 @@ class _ProfilesScreenState extends ConsumerState<ProfilesScreen> {
                         Image.asset(VvAssets.wordmark, height: wide ? 44 : 32),
                         SizedBox(height: wide ? 56 : 40),
                         Text(
-                          _managing ? 'Gerir perfis' : 'Quem está a ver?',
+                          _managing ? tr('Gerir perfis') : tr('Quem está a ver?'),
                           style: (wide ? t.displaySmall : t.headlineMedium)?.copyWith(fontWeight: FontWeight.w600),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          _managing ? 'Escolhe um perfil para o editar' : 'Escolhe um perfil para continuar',
+                          _managing ? tr('Escolhe um perfil para o editar') : tr('Escolhe um perfil para continuar'),
                           style: t.titleMedium?.copyWith(color: VvColors.textMuted, fontWeight: FontWeight.w400),
                           textAlign: TextAlign.center,
                         ),
@@ -151,11 +152,11 @@ class _ProfilesScreenState extends ConsumerState<ProfilesScreen> {
                         SizedBox(height: wide ? 64 : 44),
                         TextButton(
                           onPressed: () => setState(() => _managing = !_managing),
-                          child: Text(_managing ? 'Concluído' : 'Gerir perfis'),
+                          child: Text(_managing ? tr('Concluído') : tr('Gerir perfis')),
                         ),
                         const SizedBox(height: 4),
                         if (!_managing)
-                          Text('Mantém premido um perfil para o editar', style: t.bodySmall, textAlign: TextAlign.center),
+                          Text(tr('Mantém premido um perfil para o editar'), style: t.bodySmall, textAlign: TextAlign.center),
                       ],
                     ),
                   ),
@@ -267,10 +268,10 @@ class _ProfileTileState extends State<_ProfileTile> {
                 ),
               ),
               if (widget.profile.isDefault)
-                Text('PRINCIPAL',
+                Text(tr('PRINCIPAL'),
                     style: t.labelSmall?.copyWith(color: VvColors.pink, letterSpacing: 1.4, fontWeight: FontWeight.w700))
               else if (widget.profile.isKids)
-                Text('INFANTIL',
+                Text(tr('INFANTIL'),
                     style: t.labelSmall?.copyWith(color: VvColors.textFaint, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
             ],
           ),
@@ -289,7 +290,7 @@ class _AddTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: 'Adicionar perfil',
+        label: tr('Adicionar perfil'),
         excludeSemantics: true,
         child: InkWell(
           customBorder: const CircleBorder(),
@@ -308,7 +309,7 @@ class _AddTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text('Adicionar perfil',
+                Text(tr('Adicionar perfil'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -365,7 +366,7 @@ class _ProfileEditorState extends ConsumerState<_ProfileEditor> {
     final profile = widget.profile;
     final preview = Profile(id: '', name: _name.text.isEmpty ? '?' : _name.text, avatar: '$_avatar');
     return AlertDialog(
-      title: Text(profile == null ? 'Novo perfil' : 'Editar perfil'),
+      title: Text(profile == null ? tr('Novo perfil') : tr('Editar perfil')),
       content: SizedBox(
         width: 380,
         child: Column(
@@ -378,7 +379,7 @@ class _ProfileEditorState extends ConsumerState<_ProfileEditor> {
               controller: _name,
               maxLength: 32,
               autofocus: true,
-              decoration: const InputDecoration(hintText: 'Nome'),
+              decoration: InputDecoration(hintText: tr('Nome')),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 4),
@@ -404,7 +405,7 @@ class _ProfileEditorState extends ConsumerState<_ProfileEditor> {
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Perfil infantil'),
+              title: Text(tr('Perfil infantil')),
               value: _kids,
               onChanged: (v) => setState(() => _kids = v),
             ),
@@ -418,9 +419,9 @@ class _ProfileEditorState extends ConsumerState<_ProfileEditor> {
           TextButton(
             onPressed: _busy ? null : () => _run(() => controller.delete(profile)),
             style: TextButton.styleFrom(foregroundColor: VvColors.danger),
-            child: const Text('Apagar'),
+            child: Text(tr('Apagar')),
           ),
-        TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: const Text('Cancelar')),
+        TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(tr('Cancelar'))),
         FilledButton(
           onPressed: _busy
               ? null
@@ -431,7 +432,7 @@ class _ProfileEditorState extends ConsumerState<_ProfileEditor> {
                       await controller.edit(profile, name: _name.text, avatar: '$_avatar', isKids: _kids);
                     }
                   }),
-          child: const Text('Guardar'),
+          child: Text(tr('Guardar')),
         ),
       ],
     );

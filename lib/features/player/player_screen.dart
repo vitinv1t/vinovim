@@ -15,6 +15,7 @@ import 'package:vinovim/features/library/watch_progress_repository.dart';
 import 'package:vinovim/engines/media_engine/addon_subtitle_loader.dart';
 import 'package:vinovim/engines/media_engine/media_engine.dart';
 import 'package:vinovim/engines/media_engine/player_models.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// Full-screen player: controls and menus on top of the [MediaEngine].
 class PlayerScreen extends ConsumerStatefulWidget {
@@ -119,7 +120,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
   List<Widget> _topBar() => [
         IconButton(
-          tooltip: 'Voltar',
+          tooltip: tr('Voltar'),
           onPressed: _close,
           icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
         ),
@@ -199,9 +200,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               color: Colors.black,
               child: MascotMessage(
                 image: VvAssets.viniSad,
-                title: 'Não foi possível reproduzir',
-                message: '$_error\n\nExperimenta outra fonte.',
-                action: FilledButton(onPressed: _close, child: const Text('Voltar')),
+                title: tr('Não foi possível reproduzir'),
+                message: '$_error\n\n${tr('Experimenta outra fonte.')}',
+                action: FilledButton(onPressed: _close, child: Text(tr('Voltar'))),
               ),
             ),
         ],
@@ -224,7 +225,7 @@ class _SpeedMenu extends StatelessWidget {
         builder: (context, snap) {
           final current = snap.data ?? 1;
           return PopupMenuButton<double>(
-            tooltip: 'Velocidade',
+            tooltip: tr('Velocidade'),
             icon: const Icon(Icons.speed_rounded, color: Colors.white),
             onSelected: engine.setRate,
             itemBuilder: (_) => [
@@ -232,7 +233,7 @@ class _SpeedMenu extends StatelessWidget {
                 CheckedPopupMenuItem(
                   value: s,
                   checked: (current - s).abs() < 0.01,
-                  child: Text(s == 1 ? 'Normal' : '${s.toString().replaceAll('.', ',')}×'),
+                  child: Text(s == 1 ? tr('Normal') : '${s.toString().replaceAll('.', ',')}×'),
                 ),
             ],
           );
@@ -254,7 +255,7 @@ class _AudioMenu extends StatelessWidget {
           final tracks = data == null ? const <AudioTrack>[] : MediaEngine.selectableAudio(data);
           if (tracks.length < 2) return const SizedBox.shrink();
           return PopupMenuButton<AudioTrack>(
-            tooltip: 'Áudio',
+            tooltip: tr('Áudio'),
             icon: const Icon(Icons.graphic_eq_rounded, color: Colors.white),
             onSelected: engine.selectAudio,
             itemBuilder: (_) => [
@@ -285,14 +286,14 @@ class _SubtitleMenu extends StatelessWidget {
           final embedded = data == null ? const <SubtitleTrack>[] : MediaEngine.embeddedSubtitles(data);
           final current = engine.selectedTracks.subtitle;
           return PopupMenuButton<SubtitleTrack>(
-            tooltip: 'Legendas',
+            tooltip: tr('Legendas'),
             icon: const Icon(Icons.closed_caption_rounded, color: Colors.white),
             onSelected: engine.selectSubtitle,
             itemBuilder: (_) => [
               CheckedPopupMenuItem(
                 value: SubtitleTrack.no(),
                 checked: current.id == 'no',
-                child: const Text('Desligadas'),
+                child: Text(tr('Desligadas')),
               ),
               if (embedded.isNotEmpty) const PopupMenuDivider(),
               for (final t in embedded)

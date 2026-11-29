@@ -11,6 +11,7 @@ import 'package:vinovim/engines/metadata_engine/catalog_repository.dart';
 import 'package:vinovim/features/discover/catalog_components.dart';
 import 'package:vinovim/features/library/continue_watching_row.dart';
 import 'package:vinovim/features/library/library_repository.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// Home: featured carousel, "Continuar a ver" and one row per catalog.
 class HomeScreen extends ConsumerWidget {
@@ -27,12 +28,12 @@ class HomeScreen extends ConsumerWidget {
           if (list.isEmpty) {
             return MascotMessage(
               image: VvAssets.viniPopcorn,
-              title: 'Bem-vindo ao VINOVIM',
-              message: 'Instala o teu primeiro addon para encheres o ecrã inicial com filmes e séries.',
+              title: tr('Bem-vindo ao VINOVIM'),
+              message: tr('Instala o teu primeiro addon para encheres o ecrã inicial com filmes e séries.'),
               action: FilledButton.icon(
                 onPressed: () => context.push('/addons'),
                 icon: const Icon(Icons.extension_rounded),
-                label: const Text('Instalar addon'),
+                label: Text(tr('Instalar addon')),
               ),
             );
           }
@@ -181,7 +182,7 @@ class _HeroPage extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 28),
         shape: const StadiumBorder(),
       ),
-      child: const Text('Ver detalhes'),
+      child: Text(tr('Ver detalhes')),
     );
     return Stack(
       fit: StackFit.expand,
@@ -230,7 +231,7 @@ class _HeroPage extends ConsumerWidget {
                         onPressed: () => ref.read(libraryProvider.notifier).toggle(meta),
                         style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52), shape: const StadiumBorder()),
                         icon: Icon(inList ? Icons.check_rounded : Icons.add_rounded),
-                        label: Text(inList ? 'Na minha lista' : 'Minha lista'),
+                        label: Text(inList ? tr('Na minha lista') : tr('Minha lista')),
                       ),
                     ],
                   ),
@@ -296,7 +297,7 @@ class _Dots extends StatelessWidget {
           for (var i = 0; i < count; i++)
             Semantics(
               button: true,
-              label: 'Destaque ${i + 1} de $count',
+              label: tr('Destaque {i} de {n}', {'i': i + 1, 'n': count}),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => onTap(i),
@@ -320,10 +321,10 @@ class _Dots extends StatelessWidget {
 
 /// Singular Portuguese label of a content type ("Filme", "Série").
 String typeSingular(String type) => switch (type) {
-      'movie' => 'Filme',
-      'series' => 'Série',
-      'channel' => 'Canal',
+      'movie' => tr('Filme'),
+      'series' => tr('Série'),
+      'channel' => tr('Canal'),
       'tv' => 'TV',
-      'anime' => 'Anime',
-      _ => type.isEmpty ? 'Título' : '${type[0].toUpperCase()}${type.substring(1)}',
+      'anime' => tr('Anime'),
+      _ => type.isEmpty ? tr('Título') : '${type[0].toUpperCase()}${type.substring(1)}',
     };

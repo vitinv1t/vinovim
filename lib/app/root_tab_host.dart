@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:vinovim/core/i18n/i18n.dart';
 import 'package:vinovim/core/theme/vv_colors.dart';
 import 'package:vinovim/core/widgets/vv_widgets.dart';
 import 'package:vinovim/features/profiles/profile_models.dart';
@@ -21,24 +22,22 @@ abstract final class AppTab {
 
 typedef _TabSpec = ({int branch, String label, IconData icon, IconData selectedIcon});
 
-/// Desktop side navigation: every section.
-const List<_TabSpec> _railTabs = [
-  (branch: AppTab.home, label: 'Início', icon: Icons.home_outlined, selectedIcon: Icons.home_rounded),
-  (branch: AppTab.discover, label: 'Descobrir', icon: Icons.explore_outlined, selectedIcon: Icons.explore_rounded),
-  (branch: AppTab.search, label: 'Pesquisar', icon: Icons.search_rounded, selectedIcon: Icons.search_rounded),
-  (branch: AppTab.library, label: 'Biblioteca', icon: Icons.video_library_outlined, selectedIcon: Icons.video_library_rounded),
-  (branch: AppTab.settings, label: 'Definições', icon: Icons.settings_outlined, selectedIcon: Icons.settings_rounded),
-];
+/// Navigation tabs, the same on every screen size. Descobrir is reached from
+/// Pesquisar and Definições from Perfil.
+List<_TabSpec> get _barTabs => [
+      (branch: AppTab.home, label: tr('Início'), icon: Icons.home_outlined, selectedIcon: Icons.home_rounded),
+      (branch: AppTab.search, label: tr('Pesquisar'), icon: Icons.search_rounded, selectedIcon: Icons.search_rounded),
+      (
+        branch: AppTab.library,
+        label: tr('Biblioteca'),
+        icon: Icons.video_library_outlined,
+        selectedIcon: Icons.video_library_rounded,
+      ),
+      (branch: AppTab.settings, label: tr('Perfil'), icon: Icons.person_outline_rounded, selectedIcon: Icons.person_rounded),
+    ];
 
-/// Phone bar: Descobrir lives inside Pesquisar, Definições inside Perfil.
-const List<_TabSpec> _barTabs = [
-  (branch: AppTab.home, label: 'Início', icon: Icons.home_outlined, selectedIcon: Icons.home_rounded),
-  (branch: AppTab.search, label: 'Pesquisar', icon: Icons.search_rounded, selectedIcon: Icons.search_rounded),
-  (branch: AppTab.library, label: 'Biblioteca', icon: Icons.video_library_outlined, selectedIcon: Icons.video_library_rounded),
-  (branch: AppTab.settings, label: 'Perfil', icon: Icons.person_outline_rounded, selectedIcon: Icons.person_rounded),
-];
-
-/// Hosts the sections: a side rail on wide windows, a floating bar on phones.
+/// Hosts the sections under a floating bar: at the top of wide windows, at
+/// the bottom on phones.
 ///
 /// On launch, when the account has more than one profile, it opens the
 /// profile selector once.
@@ -82,9 +81,9 @@ class _RootTabHostState extends ConsumerState<RootTabHost> {
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(activeProfileProvider).value;
+    // Descobrir is reached from Pesquisar.
+    final current = shell.currentIndex == AppTab.discover ? AppTab.search : shell.currentIndex;
     if (!VvLayout.isWide(context)) {
-      // Descobrir is reached from Pesquisar on phones.
-      final current = shell.currentIndex == AppTab.discover ? AppTab.search : shell.currentIndex;
       return Scaffold(
         extendBody: true,
         body: shell,
@@ -92,149 +91,48 @@ class _RootTabHostState extends ConsumerState<RootTabHost> {
       );
     }
     return Scaffold(
-      body: Row(
+      body: Stack(
         children: [
-          _SideRail(current: shell.currentIndex, profile: profile, onSelect: _go),
-          Expanded(child: shell),
+          Positioned.fill(child: shell),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              bottom: false,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  child: FocusTraversalGroup(
+                    child: _FloatingBar(current: current, profile: profile, onSelect: _go, top: true),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _SideRail extends StatelessWidget {
-  const _SideRail({required this.current, required this.profile, required this.onSelect});
-
-  final int current;
-  final Profile? profile;
-  final ValueChanged<int> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = profile;
-    return SizedBox(
-      width: VvLayout.railWidth,
-      child: Column(
-        children: [
-          const SizedBox(height: 28),
-          Semantics(label: 'VINOVIM', child: Image.asset(VvAssets.symbol, width: 40)),
-          Expanded(
-            child: Center(
-              child: FocusTraversalGroup(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final t in _railTabs)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: _RailButton(
-                          spec: t,
-                          selected: t.branch == current,
-                          onTap: () => onSelect(t.branch),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          if (p != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 26),
-              child: Tooltip(
-                message: 'Perfil: ${p.name}',
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: () => context.push('/profiles'),
-                  child: ProfileAvatar(profile: p, size: 40),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RailButton extends StatefulWidget {
-  const _RailButton({required this.spec, required this.selected, required this.onTap});
-
-  final _TabSpec spec;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  State<_RailButton> createState() => _RailButtonState();
-}
-
-class _RailButtonState extends State<_RailButton> {
-  bool _hover = false;
-  bool _focus = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final selected = widget.selected;
-    final icon = Icon(
-      selected ? widget.spec.selectedIcon : widget.spec.icon,
-      size: 28,
-      color: selected ? Colors.white : (_hover || _focus ? VvColors.text : VvColors.textFaint),
-    );
-    return Tooltip(
-      message: widget.spec.label,
-      preferBelow: false,
-      verticalOffset: 0,
-      margin: const EdgeInsets.only(left: VvLayout.railWidth),
-      waitDuration: const Duration(milliseconds: 400),
-      child: Semantics(
-        button: true,
-        selected: selected,
-        label: widget.spec.label,
-        child: FocusableActionDetector(
-          mouseCursor: SystemMouseCursors.click,
-          onShowHoverHighlight: (v) => setState(() => _hover = v),
-          onShowFocusHighlight: (v) => setState(() => _focus = v),
-          actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
-          child: GestureDetector(
-            onTap: widget.onTap,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              width: 54,
-              height: 54,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: _hover || _focus ? VvColors.surfaceHigh : Colors.transparent,
-                border: Border.all(color: _focus ? VvColors.pink : Colors.transparent, width: 2),
-              ),
-              alignment: Alignment.center,
-              child: selected
-                  ? ShaderMask(
-                      blendMode: BlendMode.srcIn,
-                      shaderCallback: (rect) => VvColors.brand.createShader(rect),
-                      child: icon,
-                    )
-                  : icon,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Floating, rounded phone navigation. Solid (no blur) to keep scrolling
-/// cheap on the GPU.
+/// Floating, rounded navigation. Solid (no blur) to keep scrolling cheap on
+/// the GPU.
 class _FloatingBar extends StatelessWidget {
-  const _FloatingBar({required this.current, required this.profile, required this.onSelect});
+  const _FloatingBar({required this.current, required this.profile, required this.onSelect, this.top = false});
 
   final int current;
   final Profile? profile;
   final ValueChanged<int> onSelect;
+
+  /// Placed at the top of the window (wide layouts).
+  final bool top;
 
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, bottom + 12),
+      padding: top ? const EdgeInsets.fromLTRB(16, 16, 16, 0) : EdgeInsets.fromLTRB(16, 0, 16, bottom + 12),
       child: Container(
         height: 68,
         padding: const EdgeInsets.all(6),

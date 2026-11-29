@@ -9,6 +9,7 @@ import 'package:vinovim/engines/media_engine/player_models.dart';
 
 import 'package:vinovim/engines/addons_engine/stream_models.dart';
 import 'package:vinovim/engines/addons_engine/stream_repository.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// Lists the sources every stream addon found for a movie or an episode.
 class StreamsPanel extends ConsumerWidget {
@@ -31,20 +32,20 @@ class StreamsPanel extends ConsumerWidget {
       error: (e, _) => ErrorView(error: e, compact: true, onRetry: () => ref.invalidate(streamsProvider(key))),
       data: (groups) {
         if (groups.isEmpty) {
-          return const MascotMessage(
+          return MascotMessage(
             image: VvAssets.viniHmm,
             compact: true,
-            title: 'Sem fontes',
-            message: 'Nenhum addon instalado fornece fontes para este título. Instala um addon de fontes em Addons.',
+            title: tr('Sem fontes'),
+            message: tr('Nenhum addon instalado fornece fontes para este título. Instala um addon de fontes em Addons.'),
           );
         }
         final total = groups.fold<int>(0, (n, g) => n + g.streams.length);
         if (total == 0 && groups.every((g) => g.error == null)) {
-          return const MascotMessage(
+          return MascotMessage(
             image: VvAssets.viniSad,
             compact: true,
-            title: 'Nenhuma fonte encontrada',
-            message: 'Os addons de fontes não encontraram nada para este título.',
+            title: tr('Nenhuma fonte encontrada'),
+            message: tr('Os addons de fontes não encontraram nada para este título.'),
           );
         }
         final children = <Widget>[
@@ -57,7 +58,7 @@ class StreamsPanel extends ConsumerWidget {
                     child: Text(g.addon.manifest.name, style: Theme.of(context).textTheme.titleSmall),
                   ),
                   Text(
-                    g.error != null ? 'Erro' : '${g.streams.length} fontes',
+                    g.error != null ? tr('Erro') : countLabel(g.streams.length, '{n} fonte', '{n} fontes'),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],

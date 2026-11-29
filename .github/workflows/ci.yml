@@ -15,6 +15,7 @@ env:
   DART_DEFINES: >-
     --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }}
     --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+    --dart-define=TMDB_API_KEY=${{ secrets.TMDB_API_KEY }}
 
 jobs:
   analyze:

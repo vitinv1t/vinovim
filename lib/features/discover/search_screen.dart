@@ -9,6 +9,7 @@ import 'package:vinovim/features/discover/catalog_components.dart';
 import 'package:vinovim/engines/metadata_engine/catalog_repository.dart';
 
 import 'package:vinovim/engines/metadata_engine/search_repository.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// Searches every addon catalog that supports search.
 class SearchScreen extends ConsumerStatefulWidget {
@@ -48,8 +49,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(pad, 24, pad, 8),
-              child: Text('Pesquisar', style: Theme.of(context).textTheme.headlineMedium),
+              padding: EdgeInsets.fromLTRB(pad, 24 + VvLayout.topInset(context), pad, 8),
+              child: Text(tr('Pesquisar'), style: Theme.of(context).textTheme.headlineMedium),
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(pad, 8, pad, 4),
@@ -65,12 +66,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     setState(() => _query = v.trim());
                   },
                   decoration: InputDecoration(
-                    hintText: 'Filmes, séries, canais…',
+                    hintText: tr('Filmes, séries, canais…'),
                     prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: _controller.text.isEmpty
                         ? null
                         : IconButton(
-                            tooltip: 'Limpar',
+                            tooltip: tr('Limpar'),
                             icon: const Icon(Icons.close_rounded),
                             onPressed: () {
                               _controller.clear();
@@ -89,20 +90,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   if (catalogs.isEmpty) {
                     return MascotMessage(
                       image: VvAssets.viniHmm,
-                      title: 'Pesquisa indisponível',
-                      message: 'Nenhum addon instalado permite pesquisar. Instala um addon com catálogos pesquisáveis.',
-                      action: FilledButton(onPressed: () => context.push('/addons'), child: const Text('Gerir addons')),
+                      title: tr('Pesquisa indisponível'),
+                      message: tr('Nenhum addon instalado permite pesquisar. Instala um addon com catálogos pesquisáveis.'),
+                      action: FilledButton(onPressed: () => context.push('/addons'), child: Text(tr('Gerir addons'))),
                     );
                   }
                   if (_query.length < 2) {
                     return MascotMessage(
                       image: VvAssets.viniCinema,
-                      title: 'O que vamos ver?',
-                      message: 'Escreve pelo menos duas letras para pesquisar, ou explora os catálogos por género.',
+                      title: tr('O que vamos ver?'),
+                      message: tr('Escreve pelo menos duas letras para pesquisar, ou explora os catálogos por género.'),
                       action: OutlinedButton.icon(
                         onPressed: () => context.go('/discover'),
                         icon: const Icon(Icons.explore_rounded),
-                        label: const Text('Descobrir catálogos'),
+                        label: Text(tr('Descobrir catálogos')),
                       ),
                     );
                   }
@@ -133,8 +134,8 @@ class _Results extends ConsumerWidget {
         if (withResults.isEmpty) {
           return MascotMessage(
             image: VvAssets.viniSad,
-            title: 'Sem resultados',
-            message: 'Não encontrámos nada para “$query”.',
+            title: tr('Sem resultados'),
+            message: tr('Não encontrámos nada para “{query}”.', {'query': query}),
           );
         }
         return ListView.builder(

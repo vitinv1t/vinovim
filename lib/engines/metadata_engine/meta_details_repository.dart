@@ -4,6 +4,7 @@ import 'package:vinovim/engines/addons_engine/addon_http_client.dart';
 import 'package:vinovim/engines/addons_engine/addon_repository.dart';
 
 import 'package:vinovim/engines/metadata_engine/meta_details_models.dart';
+import 'package:vinovim/core/i18n/i18n.dart';
 
 /// Identifies a title or one of its videos.
 typedef MetaKey = ({String type, String id});
@@ -22,6 +23,6 @@ final metaDetailProvider = FutureProvider.autoDispose.family<MetaDetail, MetaKey
     }
   }
   if (lastError != null) throw lastError;
-  throw const AddonException('Nenhum addon instalado tem detalhes para este título.');
+  throw AddonException(tr('Nenhum addon instalado tem detalhes para este título.'));
 });
 
