@@ -1,0 +1,43 @@
+name: scaffold
+on:
+  push:
+    branches: [bootstrap]
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Flutter create + deps
+        run: |
+          flutter --version | tee FLUTTER_VERSION.txt
+          flutter create --org app --project-name vinovim --platforms windows,android --description "Vinovim" app
+          cd app
+          flutter pub add flutter_riverpod go_router supabase_flutter media_kit media_kit_video media_kit_libs_video http shared_preferences
+          flutter pub get
+          cp ../FLUTTER_VERSION.txt .
+          mkdir -p assets/fonts
+          curl -fsSL -o "assets/fonts/Sora.ttf" "https://github.com/google/fonts/raw/main/ofl/sora/Sora%5Bwght%5D.ttf"
+          curl -fsSL -o "assets/fonts/Inter.ttf" "https://github.com/google/fonts/raw/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf"
+          curl -fsSL -o "assets/fonts/OFL-Sora.txt" "https://github.com/google/fonts/raw/main/ofl/sora/OFL.txt"
+          curl -fsSL -o "assets/fonts/OFL-Inter.txt" "https://github.com/google/fonts/raw/main/ofl/inter/OFL.txt"
+          ls -la assets/fonts
+      - name: Collect API references
+        run: |
+          mkdir -p ref
+          PC="$HOME/.pub-cache/hosted/pub.dev"
+          for p in media_kit media_kit_video flutter_riverpod riverpod go_router supabase_flutter gotrue; do
+            d=$(ls -d $PC/$p-* | sort -V | tail -1); echo "$d"; cp -r "$d" ref/ ; done
+          find ref -type d \( -name test -o -name example -o -name doc \) -prune -exec rm -rf {} + || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scaffold
+          path: |
+            app
+            !app/.dart_tool
+            !app/build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ref
+          path: ref
