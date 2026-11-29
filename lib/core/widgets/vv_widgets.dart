@@ -80,9 +80,6 @@ abstract final class VvLayout {
 
   static double hPad(BuildContext context) => isWide(context) ? 48 : 18;
 
-  /// Space kept free under the floating top navigation on wide windows.
-  static double topInset(BuildContext context) => isWide(context) ? 96 : 0;
-
   /// Poster width for rows: about six per row on desktop, three on phones.
   static double posterWidthOf(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;

@@ -49,7 +49,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(pad, 24 + VvLayout.topInset(context), pad, 8),
+              padding: EdgeInsets.fromLTRB(pad, 24, pad, 8),
               child: Text(tr('Pesquisar'), style: Theme.of(context).textTheme.headlineMedium),
             ),
             Padding(

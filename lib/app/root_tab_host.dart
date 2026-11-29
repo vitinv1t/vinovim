@@ -36,8 +36,8 @@ List<_TabSpec> get _barTabs => [
       (branch: AppTab.settings, label: tr('Perfil'), icon: Icons.person_outline_rounded, selectedIcon: Icons.person_rounded),
     ];
 
-/// Hosts the sections under a floating bar: at the top of wide windows, at
-/// the bottom on phones.
+/// Hosts the sections above a floating bar at the bottom, the same on phones
+/// and on wide windows (where it keeps the phone width, centred).
 ///
 /// On launch, when the account has more than one profile, it opens the
 /// profile selector once.
@@ -83,35 +83,21 @@ class _RootTabHostState extends ConsumerState<RootTabHost> {
     final profile = ref.watch(activeProfileProvider).value;
     // Descobrir is reached from Pesquisar.
     final current = shell.currentIndex == AppTab.discover ? AppTab.search : shell.currentIndex;
-    if (!VvLayout.isWide(context)) {
-      return Scaffold(
-        extendBody: true,
-        body: shell,
-        bottomNavigationBar: _FloatingBar(current: current, profile: profile, onSelect: _go),
-      );
-    }
+    final bar = _FloatingBar(current: current, profile: profile, onSelect: _go);
     return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(child: shell),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: SafeArea(
-              bottom: false,
-              child: Center(
-                child: ConstrainedBox(
+      extendBody: true,
+      body: shell,
+      bottomNavigationBar: VvLayout.isWide(context)
+          ? Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 520),
-                  child: FocusTraversalGroup(
-                    child: _FloatingBar(current: current, profile: profile, onSelect: _go, top: true),
-                  ),
+                  child: SizedBox(width: 520, child: FocusTraversalGroup(child: bar)),
                 ),
-              ),
-            ),
-          ),
-        ],
-      ),
+              ],
+            )
+          : bar,
     );
   }
 }
@@ -119,20 +105,17 @@ class _RootTabHostState extends ConsumerState<RootTabHost> {
 /// Floating, rounded navigation. Solid (no blur) to keep scrolling cheap on
 /// the GPU.
 class _FloatingBar extends StatelessWidget {
-  const _FloatingBar({required this.current, required this.profile, required this.onSelect, this.top = false});
+  const _FloatingBar({required this.current, required this.profile, required this.onSelect});
 
   final int current;
   final Profile? profile;
   final ValueChanged<int> onSelect;
 
-  /// Placed at the top of the window (wide layouts).
-  final bool top;
-
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Padding(
-      padding: top ? const EdgeInsets.fromLTRB(16, 16, 16, 0) : EdgeInsets.fromLTRB(16, 0, 16, bottom + 12),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, bottom + 12),
       child: Container(
         height: 68,
         padding: const EdgeInsets.all(6),

@@ -32,7 +32,7 @@ class SettingsScreen extends ConsumerWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: EdgeInsets.fromLTRB(pad, 24 + VvLayout.topInset(context), pad, VvLayout.endSpace(context)),
+          padding: EdgeInsets.fromLTRB(pad, 24, pad, VvLayout.endSpace(context)),
           children: [
             Text(tr('Definições'), style: t.headlineMedium),
             _Group(tr('Conta')),

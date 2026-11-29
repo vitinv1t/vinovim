@@ -55,7 +55,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           data: (items) => CustomScrollView(
             slivers: [
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(pad, (wide ? 40 : 20) + VvLayout.topInset(context), pad, 0),
+                padding: EdgeInsets.fromLTRB(pad, wide ? 40 : 20, pad, 0),
                 sliver: SliverToBoxAdapter(
                   child: Text(tr('Biblioteca'), style: wide ? t.displaySmall : t.headlineLarge),
                 ),

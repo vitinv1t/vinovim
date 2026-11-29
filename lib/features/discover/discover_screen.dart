@@ -152,7 +152,7 @@ class _CatalogBrowserState extends ConsumerState<_CatalogBrowser> {
       controller: _scroll,
       slivers: [
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(pad, 24 + VvLayout.topInset(context), pad, 8),
+          padding: EdgeInsets.fromLTRB(pad, 24, pad, 8),
           sliver: SliverToBoxAdapter(child: Text(tr('Descobrir'), style: t.headlineMedium)),
         ),
         SliverToBoxAdapter(
