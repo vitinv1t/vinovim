@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:vinovim/core/theme/vv_colors.dart';
 import 'package:vinovim/core/widgets/vv_widgets.dart';
-import 'package:vinovim/features/catalog/catalog_components.dart';
+import 'package:vinovim/features/discover/catalog_components.dart';
 
-import 'addon_models.dart';
-import 'addon_repository.dart';
+import 'package:vinovim/engines/addons_engine/addon_models.dart';
+import 'package:vinovim/engines/addons_engine/addon_repository.dart';
 
 /// Install, enable, reorder and remove addons.
 class AddonsScreen extends ConsumerWidget {

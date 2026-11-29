@@ -4,11 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:vinovim/core/theme/vv_colors.dart';
 import 'package:vinovim/core/widgets/vv_widgets.dart';
-import 'package:vinovim/features/catalog/catalog_components.dart';
-import 'package:vinovim/features/catalog/catalog_models.dart';
-import 'package:vinovim/features/catalog/catalog_repository.dart';
+import 'package:vinovim/features/discover/catalog_components.dart';
+import 'package:vinovim/engines/metadata_engine/catalog_models.dart';
+import 'package:vinovim/engines/metadata_engine/catalog_repository.dart';
 import 'package:vinovim/features/library/library_repository.dart';
-import 'package:vinovim/features/watchprogress/watch_progress_repository.dart';
+import 'package:vinovim/features/library/watch_progress_repository.dart';
 
 /// Home: hero, "Continuar a ver" and one row per catalog.
 class HomeScreen extends ConsumerWidget {

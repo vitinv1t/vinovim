@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:vinovim/core/storage/local_store.dart';
+import 'package:vinovim/engines/sync_engine/local_store.dart';
 
 /// Device playback preferences.
 class AppSettings {

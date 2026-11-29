@@ -3,20 +3,20 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:media_kit/media_kit.dart';
+import 'package:media_kit/media_kit.dart' show AudioTrack, SubtitleTrack, Tracks;
 import 'package:media_kit_video/media_kit_video.dart';
 
 import 'package:vinovim/core/theme/vv_colors.dart';
 import 'package:vinovim/core/widgets/vv_widgets.dart';
 import 'package:vinovim/features/settings/settings_repository.dart';
-import 'package:vinovim/features/watchprogress/watch_progress_models.dart';
-import 'package:vinovim/features/watchprogress/watch_progress_repository.dart';
+import 'package:vinovim/features/library/watch_progress_models.dart';
+import 'package:vinovim/features/library/watch_progress_repository.dart';
 
-import 'addon_subtitle_loader.dart';
-import 'player_models.dart';
+import 'package:vinovim/engines/media_engine/addon_subtitle_loader.dart';
+import 'package:vinovim/engines/media_engine/media_engine.dart';
+import 'package:vinovim/engines/media_engine/player_models.dart';
 
-/// Full-screen player (libmpv through media_kit) with resume, external
-/// subtitles from addons, audio/subtitle track menus and progress saving.
+/// Full-screen player: controls and menus on top of the [MediaEngine].
 class PlayerScreen extends ConsumerStatefulWidget {
   const PlayerScreen({super.key, required this.args});
 
@@ -27,16 +27,13 @@ class PlayerScreen extends ConsumerStatefulWidget {
 }
 
 class _PlayerScreenState extends ConsumerState<PlayerScreen> {
-  late final Player _player = Player();
-  late final VideoController _video;
-  final _subs = <StreamSubscription<Object?>>[];
-  Timer? _saveTimer;
+  late final MediaEngine _engine;
   final _external = ValueNotifier<List<SubtitleSource>>(const []);
   late final ProviderSubscription<AsyncValue<List<SubtitleSource>>> _subtitleSub;
   late final WatchProgressController _progress;
+  StreamSubscription<String>? _errorSub;
   bool _subtitlePicked = false;
   String? _error;
-  bool _opened = false;
 
   PlayerArgs get _a => widget.args;
 
@@ -45,19 +42,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     super.initState();
     final settings = ref.read(settingsProvider);
     _progress = ref.read(watchProgressProvider.notifier);
-    _video = VideoController(
-      _player,
-      configuration: VideoControllerConfiguration(enableHardwareAcceleration: settings.hardwareDecoding),
-    );
-    _subs.add(_player.stream.error.listen((e) {
-      if (mounted && !_opened) setState(() => _error = e);
-    }));
-    _subs.add(_player.stream.duration.listen((d) {
-      if (d > Duration.zero) _opened = true;
-    }));
-    _subs.add(_player.stream.completed.listen((done) {
-      if (done) unawaited(_save(completed: true));
-    }));
+    _engine = MediaEngine(hardwareDecoding: settings.hardwareDecoding, onProgress: _save);
+    _errorSub = _engine.errors.listen((e) {
+      if (mounted && !_engine.isOpened) setState(() => _error = e);
+    });
     unawaited(_open());
     _subtitleSub = ref.listenManual(
       subtitlesProvider((type: _a.contentType, id: _a.subtitlesId)),
@@ -72,7 +60,6 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       },
       fireImmediately: true,
     );
-    _saveTimer = Timer.periodic(const Duration(seconds: 10), (_) => unawaited(_save()));
   }
 
   Future<void> _open() async {
@@ -82,7 +69,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       final saved = ref.read(progressProvider((contentId: _a.contentId, videoId: _a.videoId)));
       if (saved != null && saved.resumable) start = Duration(milliseconds: saved.positionMs);
     }
-    await _player.open(Media(_a.url, httpHeaders: _a.headers.isEmpty ? null : _a.headers, start: start));
+    await _engine.open(MediaSource(_a.url, headers: _a.headers), start: start);
   }
 
   /// Turns on the first addon subtitle in the preferred language, if set.
@@ -92,42 +79,33 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final match = list.where((s) => s.lang.toLowerCase().startsWith(lang));
     if (match.isEmpty) return;
     final s = match.first;
-    await _player.setSubtitleTrack(SubtitleTrack.uri(s.url, title: languageName(s.lang), language: s.lang));
+    await _engine.selectExternalSubtitle(url: s.url, language: s.lang, title: languageName(s.lang));
   }
 
-  Future<void> _save({bool completed = false}) async {
-    final position = _player.state.position;
-    final duration = _player.state.duration;
-    if (duration <= Duration.zero || position <= Duration.zero) return;
-    final done = completed || position.inMilliseconds >= duration.inMilliseconds * 0.92;
-    await _progress.record(WatchProgress(
-          contentId: _a.contentId,
-          type: _a.contentType,
-          videoId: _a.videoId,
-          season: _a.season,
-          episode: _a.episode,
-          title: _a.title,
-          episodeTitle: _a.episodeTitle,
-          poster: _a.poster,
-          positionMs: position.inMilliseconds,
-          durationMs: duration.inMilliseconds,
-          completed: done,
-          lastWatchedAt: DateTime.now().toUtc(),
-        ));
-  }
+  /// Persists a playback position through the history module.
+  Future<void> _save(PlaybackSnapshot snap) => _progress.record(WatchProgress(
+        contentId: _a.contentId,
+        type: _a.contentType,
+        videoId: _a.videoId,
+        season: _a.season,
+        episode: _a.episode,
+        title: _a.title,
+        episodeTitle: _a.episodeTitle,
+        poster: _a.poster,
+        positionMs: snap.position.inMilliseconds,
+        durationMs: snap.duration.inMilliseconds,
+        completed: snap.completed,
+        lastWatchedAt: DateTime.now().toUtc(),
+      ));
 
   @override
   void dispose() {
-    _saveTimer?.cancel();
     _subtitleSub.close();
     _external.dispose();
-    for (final s in _subs) {
-      unawaited(s.cancel());
-    }
-    // Save before the player is released (fire-and-forget: the notifier
-    // outlives this screen).
-    final saving = _save();
-    unawaited(saving.whenComplete(_player.dispose));
+    unawaited(_errorSub?.cancel());
+    // The engine saves the last position and then releases libmpv; the
+    // history notifier outlives this screen, so this may finish later.
+    unawaited(_engine.dispose());
     super.dispose();
   }
 
@@ -163,10 +141,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             ],
           ),
         ),
-        _AudioMenu(player: _player),
+        _SpeedMenu(engine: _engine),
+        _AudioMenu(engine: _engine),
         ValueListenableBuilder<List<SubtitleSource>>(
           valueListenable: _external,
-          builder: (_, list, _) => _SubtitleMenu(player: _player, external: list),
+          builder: (_, list, _) => _SubtitleMenu(engine: _engine, external: list),
         ),
       ];
 
@@ -175,7 +154,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final top = _topBar();
     const seek = VvColors.pink;
     final video = Video(
-      controller: _video,
+      controller: _engine.video,
       subtitleViewConfiguration: const SubtitleViewConfiguration(
         style: TextStyle(
           fontSize: 44,
@@ -231,30 +210,59 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   }
 }
 
-class _AudioMenu extends StatelessWidget {
-  const _AudioMenu({required this.player});
+class _SpeedMenu extends StatelessWidget {
+  const _SpeedMenu({required this.engine});
 
-  final Player player;
+  final MediaEngine engine;
+
+  static const List<double> speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<double>(
+        stream: engine.rateStream,
+        initialData: engine.rate,
+        builder: (context, snap) {
+          final current = snap.data ?? 1;
+          return PopupMenuButton<double>(
+            tooltip: 'Velocidade',
+            icon: const Icon(Icons.speed_rounded, color: Colors.white),
+            onSelected: engine.setRate,
+            itemBuilder: (_) => [
+              for (final s in speeds)
+                CheckedPopupMenuItem(
+                  value: s,
+                  checked: (current - s).abs() < 0.01,
+                  child: Text(s == 1 ? 'Normal' : '${s.toString().replaceAll('.', ',')}×'),
+                ),
+            ],
+          );
+        },
+      );
+}
+
+class _AudioMenu extends StatelessWidget {
+  const _AudioMenu({required this.engine});
+
+  final MediaEngine engine;
 
   @override
   Widget build(BuildContext context) => StreamBuilder<Tracks>(
-        stream: player.stream.tracks,
-        initialData: player.state.tracks,
+        stream: engine.tracks,
+        initialData: engine.currentTracks,
         builder: (context, snap) {
-          final tracks = (snap.data?.audio ?? const <AudioTrack>[])
-              .where((t) => t.id != 'auto' && t.id != 'no')
-              .toList();
+          final data = snap.data;
+          final tracks = data == null ? const <AudioTrack>[] : MediaEngine.selectableAudio(data);
           if (tracks.length < 2) return const SizedBox.shrink();
           return PopupMenuButton<AudioTrack>(
             tooltip: 'Áudio',
             icon: const Icon(Icons.graphic_eq_rounded, color: Colors.white),
-            onSelected: player.setAudioTrack,
+            onSelected: engine.selectAudio,
             itemBuilder: (_) => [
               for (final t in tracks)
                 CheckedPopupMenuItem(
                   value: t,
-                  checked: player.state.track.audio == t,
-                  child: Text(_trackName(t.title, t.language, t.id)),
+                  checked: engine.selectedTracks.audio == t,
+                  child: Text(trackName(t.title, t.language, t.id)),
                 ),
             ],
           );
@@ -263,24 +271,23 @@ class _AudioMenu extends StatelessWidget {
 }
 
 class _SubtitleMenu extends StatelessWidget {
-  const _SubtitleMenu({required this.player, required this.external});
+  const _SubtitleMenu({required this.engine, required this.external});
 
-  final Player player;
+  final MediaEngine engine;
   final List<SubtitleSource> external;
 
   @override
   Widget build(BuildContext context) => StreamBuilder<Tracks>(
-        stream: player.stream.tracks,
-        initialData: player.state.tracks,
+        stream: engine.tracks,
+        initialData: engine.currentTracks,
         builder: (context, snap) {
-          final embedded = (snap.data?.subtitle ?? const <SubtitleTrack>[])
-              .where((t) => t.id != 'auto' && t.id != 'no' && !t.uri)
-              .toList();
-          final current = player.state.track.subtitle;
+          final data = snap.data;
+          final embedded = data == null ? const <SubtitleTrack>[] : MediaEngine.embeddedSubtitles(data);
+          final current = engine.selectedTracks.subtitle;
           return PopupMenuButton<SubtitleTrack>(
             tooltip: 'Legendas',
             icon: const Icon(Icons.closed_caption_rounded, color: Colors.white),
-            onSelected: player.setSubtitleTrack,
+            onSelected: engine.selectSubtitle,
             itemBuilder: (_) => [
               CheckedPopupMenuItem(
                 value: SubtitleTrack.no(),
@@ -292,7 +299,7 @@ class _SubtitleMenu extends StatelessWidget {
                 CheckedPopupMenuItem(
                   value: t,
                   checked: current == t,
-                  child: Text(_trackName(t.title, t.language, t.id)),
+                  child: Text(trackName(t.title, t.language, t.id)),
                 ),
               if (external.isNotEmpty) const PopupMenuDivider(),
               for (final s in external.take(40))
@@ -306,24 +313,3 @@ class _SubtitleMenu extends StatelessWidget {
         },
       );
 }
-
-String _trackName(String? title, String? language, String id) {
-  final parts = [
-    if (language != null && language.isNotEmpty) languageName(language),
-    if (title != null && title.isNotEmpty) title,
-  ];
-  return parts.isEmpty ? 'Faixa $id' : parts.join(' · ');
-}
-
-/// Portuguese name for ISO 639 codes commonly used by subtitle addons.
-String languageName(String code) => switch (code.toLowerCase()) {
-      'por' || 'pt' || 'pt-pt' => 'Português',
-      'pob' || 'pt-br' || 'ptbr' => 'Português (Brasil)',
-      'eng' || 'en' => 'Inglês',
-      'spa' || 'es' => 'Espanhol',
-      'fre' || 'fra' || 'fr' => 'Francês',
-      'ger' || 'deu' || 'de' => 'Alemão',
-      'ita' || 'it' => 'Italiano',
-      'jpn' || 'ja' => 'Japonês',
-      _ => code,
-    };

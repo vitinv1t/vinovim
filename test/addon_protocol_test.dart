@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:vinovim/features/addons/addon_models.dart';
-import 'package:vinovim/features/addons/addon_transport_urls.dart';
-import 'package:vinovim/features/details/meta_details_models.dart';
-import 'package:vinovim/features/streams/stream_models.dart';
+import 'package:vinovim/engines/addons_engine/addon_models.dart';
+import 'package:vinovim/engines/addons_engine/addon_transport_urls.dart';
+import 'package:vinovim/engines/metadata_engine/meta_details_models.dart';
+import 'package:vinovim/engines/addons_engine/stream_models.dart';
 
 void main() {
   group('AddonTransportUrls', () {

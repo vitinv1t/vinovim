@@ -4,10 +4,10 @@ import 'package:media_kit/media_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'package:vinovim/app.dart';
+import 'package:vinovim/app/app.dart';
 import 'package:vinovim/core/config/env.dart';
-import 'package:vinovim/core/data/backend.dart';
-import 'package:vinovim/core/storage/local_store.dart';
+import 'package:vinovim/engines/sync_engine/backend.dart';
+import 'package:vinovim/engines/sync_engine/local_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

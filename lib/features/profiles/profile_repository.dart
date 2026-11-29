@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'package:vinovim/core/data/backend.dart';
-import 'package:vinovim/core/data/ids.dart';
-import 'package:vinovim/core/storage/local_store.dart';
+import 'package:vinovim/engines/sync_engine/backend.dart';
+import 'package:vinovim/core/utils/ids.dart';
+import 'package:vinovim/engines/sync_engine/local_store.dart';
 
-import 'profile_models.dart';
+import 'package:vinovim/features/profiles/profile_models.dart';
 
 final profilesProvider =
     AsyncNotifierProvider<ProfilesController, List<Profile>>(ProfilesController.new);

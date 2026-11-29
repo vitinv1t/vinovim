@@ -3,10 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:vinovim/core/widgets/vv_widgets.dart';
-import 'package:vinovim/features/catalog/catalog_components.dart';
-import 'package:vinovim/features/watchprogress/watch_progress_repository.dart';
+import 'package:vinovim/features/discover/catalog_components.dart';
+import 'package:vinovim/features/library/watch_progress_repository.dart';
 
-import 'library_repository.dart';
+import 'package:vinovim/features/library/library_repository.dart';
 
 /// "A minha lista" plus the titles in progress.
 class LibraryScreen extends ConsumerStatefulWidget {
@@ -36,7 +36,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 image: VvAssets.viniLove,
                 title: 'A tua lista está vazia',
                 message: 'Guarda filmes e séries com “Minha lista” para os encontrares aqui.',
-                action: FilledButton(onPressed: () => context.go('/catalog'), child: const Text('Explorar')),
+                action: FilledButton(onPressed: () => context.go('/discover'), child: const Text('Explorar')),
               );
             }
             final types = items.map((i) => i.type).toSet().toList()..sort();

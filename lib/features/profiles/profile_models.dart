@@ -1,4 +1,4 @@
-import 'package:vinovim/core/data/json.dart';
+import 'package:vinovim/core/utils/json.dart';
 
 /// Max live profiles per account (also enforced by the database).
 const int maxProfiles = 6;

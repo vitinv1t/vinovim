@@ -1,5 +1,5 @@
-import 'package:vinovim/core/data/json.dart';
-import 'package:vinovim/features/catalog/catalog_models.dart';
+import 'package:vinovim/core/utils/json.dart';
+import 'package:vinovim/engines/metadata_engine/catalog_models.dart';
 
 /// A title saved to "A minha lista".
 class LibraryItem {

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'vv_colors.dart';
+import 'package:vinovim/core/theme/vv_colors.dart';
 
 /// VINOVIM dark theme: Sora for display text, Inter for everything else.
 abstract final class VvTheme {

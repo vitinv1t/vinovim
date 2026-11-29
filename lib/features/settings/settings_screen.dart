@@ -3,15 +3,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:vinovim/core/config/env.dart';
-import 'package:vinovim/core/data/backend.dart';
+import 'package:vinovim/engines/sync_engine/backend.dart';
 import 'package:vinovim/core/theme/vv_colors.dart';
 import 'package:vinovim/core/widgets/vv_widgets.dart';
-import 'package:vinovim/features/addons/addon_repository.dart';
+import 'package:vinovim/engines/addons_engine/addon_repository.dart';
 import 'package:vinovim/features/profiles/profile_repository.dart';
 import 'package:vinovim/features/profiles/profiles_screen.dart';
-import 'package:vinovim/features/watchprogress/watch_progress_repository.dart';
+import 'package:vinovim/features/library/watch_progress_repository.dart';
 
-import 'settings_repository.dart';
+import 'package:vinovim/features/settings/settings_repository.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});

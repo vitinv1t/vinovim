@@ -4,13 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:vinovim/core/theme/vv_colors.dart';
 import 'package:vinovim/core/widgets/vv_widgets.dart';
-import 'package:vinovim/features/catalog/catalog_models.dart';
+import 'package:vinovim/engines/metadata_engine/catalog_models.dart';
 import 'package:vinovim/features/library/library_repository.dart';
-import 'package:vinovim/features/streams/streams_panel.dart';
-import 'package:vinovim/features/watchprogress/watch_progress_repository.dart';
+import 'package:vinovim/features/details/streams_panel.dart';
+import 'package:vinovim/features/library/watch_progress_repository.dart';
 
-import 'meta_details_models.dart';
-import 'meta_details_repository.dart';
+import 'package:vinovim/engines/metadata_engine/meta_details_models.dart';
+import 'package:vinovim/engines/metadata_engine/meta_details_repository.dart';
 
 /// Details of a title: artwork, information, episodes and sources.
 class MetaDetailsScreen extends ConsumerWidget {

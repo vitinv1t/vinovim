@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'package:vinovim/core/data/backend.dart';
-import 'package:vinovim/core/data/ids.dart';
-import 'package:vinovim/core/storage/local_store.dart';
-import 'package:vinovim/features/catalog/catalog_models.dart';
+import 'package:vinovim/engines/sync_engine/backend.dart';
+import 'package:vinovim/core/utils/ids.dart';
+import 'package:vinovim/engines/sync_engine/local_store.dart';
+import 'package:vinovim/engines/metadata_engine/catalog_models.dart';
 import 'package:vinovim/features/profiles/profile_repository.dart';
 
-import 'library_models.dart';
+import 'package:vinovim/features/library/library_models.dart';
 
 final libraryProvider =
     AsyncNotifierProvider<LibraryController, List<LibraryItem>>(LibraryController.new);

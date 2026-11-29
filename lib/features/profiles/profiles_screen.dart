@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vinovim/core/theme/vv_colors.dart';
 import 'package:vinovim/core/widgets/vv_widgets.dart';
 
-import 'profile_models.dart';
-import 'profile_repository.dart';
+import 'package:vinovim/features/profiles/profile_models.dart';
+import 'package:vinovim/features/profiles/profile_repository.dart';
 
 /// Avatar gradients (index stored in `profiles.avatar`).
 const List<List<Color>> avatarPalette = [
