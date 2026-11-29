@@ -43,6 +43,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final searchable = ref.watch(searchableCatalogsProvider);
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -94,10 +95,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     );
                   }
                   if (_query.length < 2) {
-                    return const MascotMessage(
+                    return MascotMessage(
                       image: VvAssets.viniCinema,
                       title: 'O que vamos ver?',
-                      message: 'Escreve pelo menos duas letras para pesquisar.',
+                      message: 'Escreve pelo menos duas letras para pesquisar, ou explora os catálogos por género.',
+                      action: OutlinedButton.icon(
+                        onPressed: () => context.go('/discover'),
+                        icon: const Icon(Icons.explore_rounded),
+                        label: const Text('Descobrir catálogos'),
+                      ),
                     );
                   }
                   return _Results(query: _query);
@@ -132,7 +138,7 @@ class _Results extends ConsumerWidget {
           );
         }
         return ListView.builder(
-          padding: const EdgeInsets.only(bottom: 32),
+          padding: EdgeInsets.only(bottom: VvLayout.endSpace(context)),
           itemCount: withResults.length,
           itemBuilder: (_, i) {
             final g = withResults[i];

@@ -29,8 +29,9 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: ListView(
-          padding: EdgeInsets.fromLTRB(pad, 24, pad, 40),
+          padding: EdgeInsets.fromLTRB(pad, 24, pad, VvLayout.endSpace(context)),
           children: [
             Text('Definições', style: t.headlineMedium),
             const _Group('Conta'),

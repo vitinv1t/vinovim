@@ -9,7 +9,7 @@ import 'package:vinovim/features/discover/catalog_components.dart';
 import 'package:vinovim/engines/metadata_engine/catalog_models.dart';
 import 'package:vinovim/engines/metadata_engine/catalog_repository.dart';
 
-/// "Explorar": browse any catalog with type, catalog and genre filters and
+/// "Descobrir": browse any catalog with type, catalog and genre filters and
 /// endless scrolling.
 class DiscoverScreen extends ConsumerWidget {
   const DiscoverScreen({super.key, this.initialKey});
@@ -21,6 +21,7 @@ class DiscoverScreen extends ConsumerWidget {
     final catalogs = ref.watch(browsableCatalogsProvider);
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: catalogs.when(
           loading: () => const LoadingView(),
           error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(browsableCatalogsProvider)),
@@ -151,7 +152,7 @@ class _CatalogBrowserState extends ConsumerState<_CatalogBrowser> {
       slivers: [
         SliverPadding(
           padding: EdgeInsets.fromLTRB(pad, 24, pad, 8),
-          sliver: SliverToBoxAdapter(child: Text('Explorar', style: t.headlineMedium)),
+          sliver: SliverToBoxAdapter(child: Text('Descobrir', style: t.headlineMedium)),
         ),
         SliverToBoxAdapter(
           child: _ChipRow(
@@ -215,18 +216,10 @@ class _CatalogBrowserState extends ConsumerState<_CatalogBrowser> {
               ],
             ),
           ),
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(pad, 20, pad, 32),
-          sliver: SliverGrid.builder(
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 170,
-              mainAxisSpacing: 22,
-              crossAxisSpacing: 16,
-              childAspectRatio: 0.56,
-            ),
-            itemCount: _items.length,
-            itemBuilder: (_, i) => PosterCard(meta: _items[i], width: double.infinity),
-          ),
+        const SliverToBoxAdapter(child: SizedBox(height: 20)),
+        SliverPosterGrid(
+          itemCount: _items.length,
+          itemBuilder: (_, i) => PosterCard(meta: _items[i], width: double.infinity),
         ),
         SliverToBoxAdapter(child: _footer()),
       ],
@@ -250,7 +243,7 @@ class _CatalogBrowserState extends ConsumerState<_CatalogBrowser> {
         child: MascotMessage(image: VvAssets.viniSleepy, compact: true, title: 'Nada por aqui', message: 'Este catálogo não tem títulos para este filtro.'),
       );
     }
-    return const SizedBox(height: 40);
+    return SizedBox(height: VvLayout.endSpace(context));
   }
 }
 

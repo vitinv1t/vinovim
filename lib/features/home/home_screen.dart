@@ -1,16 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:vinovim/core/theme/vv_colors.dart';
 import 'package:vinovim/core/widgets/vv_widgets.dart';
-import 'package:vinovim/features/discover/catalog_components.dart';
 import 'package:vinovim/engines/metadata_engine/catalog_models.dart';
 import 'package:vinovim/engines/metadata_engine/catalog_repository.dart';
+import 'package:vinovim/features/discover/catalog_components.dart';
+import 'package:vinovim/features/library/continue_watching_row.dart';
 import 'package:vinovim/features/library/library_repository.dart';
-import 'package:vinovim/features/library/watch_progress_repository.dart';
 
-/// Home: hero, "Continuar a ver" and one row per catalog.
+/// Home: featured carousel, "Continuar a ver" and one row per catalog.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -41,13 +43,13 @@ class HomeScreen extends ConsumerWidget {
             },
             child: CustomScrollView(
               slivers: [
-                SliverToBoxAdapter(child: _Hero(catalog: list.first)),
-                const SliverToBoxAdapter(child: _ContinueWatching()),
+                SliverToBoxAdapter(child: _HeroCarousel(catalog: list.first)),
+                const SliverToBoxAdapter(child: ContinueWatchingRow()),
                 SliverList.builder(
                   itemCount: list.length,
                   itemBuilder: (_, i) => CatalogRow(catalog: list[i]),
                 ),
-                const SliverToBoxAdapter(child: SizedBox(height: 40)),
+                SliverToBoxAdapter(child: SizedBox(height: VvLayout.endSpace(context))),
               ],
             ),
           );
@@ -57,100 +59,176 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _Hero extends ConsumerWidget {
-  const _Hero({required this.catalog});
+/// Up to eight titles of the first catalog, rotating every few seconds.
+class _HeroCarousel extends ConsumerStatefulWidget {
+  const _HeroCarousel({required this.catalog});
 
   final CatalogRef catalog;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final page = ref.watch(catalogPageProvider((key: catalog.key, skip: 0, genre: null)));
+  ConsumerState<_HeroCarousel> createState() => _HeroCarouselState();
+}
+
+class _HeroCarouselState extends ConsumerState<_HeroCarousel> {
+  static const Duration _interval = Duration(seconds: 9);
+
+  final _controller = PageController();
+  Timer? _timer;
+  int _index = 0;
+  int _count = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(_interval, (_) => _advance());
+  }
+
+  void _advance() {
+    if (!mounted || _count < 2 || !_controller.hasClients) return;
+    unawaited(_controller.animateToPage(
+      (_index + 1) % _count,
+      duration: const Duration(milliseconds: 650),
+      curve: Curves.easeInOutCubic,
+    ));
+  }
+
+  /// Manual selection restarts the rotation timer.
+  void _goTo(int page) {
+    _timer?.cancel();
+    _timer = Timer.periodic(_interval, (_) => _advance());
+    if (!_controller.hasClients) return;
+    unawaited(_controller.animateToPage(page, duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic));
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final page = ref.watch(catalogPageProvider((key: widget.catalog.key, skip: 0, genre: null)));
     final items = page.value ?? const <MetaPreview>[];
-    final candidates = items.where((m) => m.background != null);
-    final MetaPreview? meta = candidates.isNotEmpty ? candidates.first : (items.isNotEmpty ? items.first : null);
+    final withArt = items.where((m) => m.background != null).take(8).toList();
+    final featured = withArt.isNotEmpty ? withArt : items.take(1).toList();
+    _count = featured.length;
+    final size = MediaQuery.sizeOf(context);
     final wide = VvLayout.isWide(context);
-    final height = wide ? 520.0 : 440.0;
-    if (meta == null) return SizedBox(height: height, child: page.isLoading ? const LoadingView() : null);
-    final t = Theme.of(context).textTheme;
-    final inList = ref.watch(isInLibraryProvider(meta.id));
+    final height = wide ? (size.height * 0.68).clamp(460.0, 680.0) : (size.height * 0.66).clamp(500.0, 640.0);
+    if (featured.isEmpty) {
+      return SizedBox(height: height, child: page.isLoading ? const LoadingView() : null);
+    }
+    if (_index >= featured.length) _index = 0;
     return SizedBox(
       height: height,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          NetImage(meta.background ?? meta.poster, alignment: Alignment.topCenter),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0x66050409), Color(0x00050409), Color(0xCC0A0810), VvColors.canvas],
-                stops: [0, 0.3, 0.78, 1],
-              ),
+          PageView.builder(
+            controller: _controller,
+            itemCount: featured.length,
+            onPageChanged: (i) => setState(() => _index = i),
+            itemBuilder: (_, i) => _HeroPage(meta: featured[i]),
+          ),
+          if (featured.length > 1)
+            Positioned(
+              left: wide ? VvLayout.hPad(context) : 0,
+              right: wide ? null : 0,
+              bottom: wide ? 26 : 12,
+              child: _Dots(count: featured.length, index: _index, onTap: _goTo, center: !wide),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroPage extends ConsumerWidget {
+  const _HeroPage({required this.meta});
+
+  final MetaPreview meta;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final wide = VvLayout.isWide(context);
+    final t = Theme.of(context).textTheme;
+    final inList = ref.watch(isInLibraryProvider(meta.id));
+    final info = [
+      typeSingular(meta.type),
+      ...meta.genres.take(wide ? 3 : 1),
+      ?meta.releaseInfo,
+    ].join('  •  ');
+    final logo = meta.logo;
+    final Widget title = logo != null
+        ? SizedBox(
+            height: wide ? 120 : 96,
+            child: Image.network(
+              logo,
+              alignment: wide ? Alignment.centerLeft : Alignment.center,
+              webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+              errorBuilder: (_, _, _) => _TitleText(meta.name, wide: wide),
+            ),
+          )
+        : _TitleText(meta.name, wide: wide);
+    final details = FilledButton(
+      onPressed: () => openDetails(context, meta),
+      style: FilledButton.styleFrom(
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
+        minimumSize: Size(wide ? 0 : 190, 52),
+        padding: const EdgeInsets.symmetric(horizontal: 28),
+        shape: const StadiumBorder(),
+      ),
+      child: const Text('Ver detalhes'),
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        NetImage(meta.background ?? meta.poster, alignment: Alignment.topCenter),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: const [Color(0x80050409), Color(0x00050409), Color(0xB30A0810), VvColors.canvas],
+              stops: wide ? const [0, 0.25, 0.75, 1] : const [0, 0.2, 0.62, 0.96],
             ),
           ),
+        ),
+        if (wide)
           const DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xE60A0810), Color(0x000A0810)],
-                stops: [0, 0.7],
-              ),
+              gradient: LinearGradient(colors: [Color(0xD90A0810), Color(0x000A0810)], stops: [0, 0.65]),
             ),
           ),
+        if (wide)
           Positioned(
             left: VvLayout.hPad(context),
-            right: VvLayout.hPad(context),
-            bottom: 28,
+            bottom: 64,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
+              constraints: const BoxConstraints(maxWidth: 580),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      gradient: VvColors.brandHorizontal,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text('EM DESTAQUE', style: t.labelSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.2)),
-                  ),
+                  title,
                   const SizedBox(height: 14),
-                  if (meta.logo != null)
-                    SizedBox(
-                      height: wide ? 110 : 80,
-                      child: Image.network(
-                        meta.logo!,
-                        alignment: Alignment.centerLeft,
-                webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-                        errorBuilder: (_, _, _) => Text(meta.name, style: t.displaySmall),
-                      ),
-                    )
-                  else
-                    Text(meta.name, style: wide ? t.displaySmall : t.headlineMedium, maxLines: 2),
-                  const SizedBox(height: 10),
-                  Text(
-                    [meta.releaseInfo, if (meta.imdbRating != null) '★ ${meta.imdbRating}', ...meta.genres.take(3)]
-                        .whereType<String>()
-                        .join('  ·  '),
-                    style: t.bodyMedium?.copyWith(color: VvColors.text),
-                  ),
+                  Text(info, style: t.titleSmall?.copyWith(color: VvColors.text)),
                   if (meta.description != null) ...[
-                    const SizedBox(height: 8),
-                    Text(meta.description!, maxLines: wide ? 3 : 2, overflow: TextOverflow.ellipsis, style: t.bodyMedium),
+                    const SizedBox(height: 10),
+                    Text(meta.description!, maxLines: 3, overflow: TextOverflow.ellipsis, style: t.bodyMedium),
                   ],
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 22),
                   Wrap(
                     spacing: 12,
                     runSpacing: 10,
                     children: [
-                      FilledButton.icon(
-                        onPressed: () => openDetails(context, meta),
-                        icon: const Icon(Icons.play_arrow_rounded),
-                        label: const Text('Ver agora'),
-                      ),
+                      details,
                       OutlinedButton.icon(
                         onPressed: () => ref.read(libraryProvider.notifier).toggle(meta),
+                        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52), shape: const StadiumBorder()),
                         icon: Icon(inList ? Icons.check_rounded : Icons.add_rounded),
                         label: Text(inList ? 'Na minha lista' : 'Minha lista'),
                       ),
@@ -159,36 +237,93 @@ class _Hero extends ConsumerWidget {
                 ],
               ),
             ),
+          )
+        else
+          Positioned(
+            left: 24,
+            right: 24,
+            bottom: 44,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                title,
+                const SizedBox(height: 14),
+                Text(info, textAlign: TextAlign.center, style: t.titleSmall?.copyWith(color: VvColors.text)),
+                const SizedBox(height: 18),
+                details,
+              ],
+            ),
           ),
-        ],
+      ],
+    );
+  }
+}
+
+class _TitleText extends StatelessWidget {
+  const _TitleText(this.text, {required this.wide});
+
+  final String text;
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Text(
+      text,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      textAlign: wide ? TextAlign.start : TextAlign.center,
+      style: (wide ? t.displaySmall : t.headlineLarge)?.copyWith(
+        shadows: const [Shadow(color: Color(0x99000000), blurRadius: 18)],
       ),
     );
   }
 }
 
-class _ContinueWatching extends ConsumerWidget {
-  const _ContinueWatching();
+class _Dots extends StatelessWidget {
+  const _Dots({required this.count, required this.index, required this.onTap, required this.center});
+
+  final int count;
+  final int index;
+  final ValueChanged<int> onTap;
+  final bool center;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final entries = ref.watch(continueWatchingProvider);
-    if (entries.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SectionHeader('Continuar a ver'),
-        PosterStrip(
-          itemCount: entries.length,
-          itemBuilder: (_, i) {
-            final e = entries[i];
-            return PosterCard(
-              meta: e.toMeta(),
-              progress: e.progress,
-              subtitle: e.subtitle.isEmpty ? null : e.subtitle,
-            );
-          },
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Row(
+        mainAxisAlignment: center ? MainAxisAlignment.center : MainAxisAlignment.start,
+        mainAxisSize: center ? MainAxisSize.max : MainAxisSize.min,
+        children: [
+          for (var i = 0; i < count; i++)
+            Semantics(
+              button: true,
+              label: 'Destaque ${i + 1} de $count',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onTap(i),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3.5, vertical: 8),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    width: i == index ? 26 : 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: i == index ? Colors.white : Colors.white54,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
 }
+
+/// Singular Portuguese label of a content type ("Filme", "Série").
+String typeSingular(String type) => switch (type) {
+      'movie' => 'Filme',
+      'series' => 'Série',
+      'channel' => 'Canal',
+      'tv' => 'TV',
+      'anime' => 'Anime',
+      _ => type.isEmpty ? 'Título' : '${type[0].toUpperCase()}${type.substring(1)}',
+    };

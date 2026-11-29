@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:vinovim/core/theme/vv_colors.dart';
 import 'package:vinovim/core/widgets/vv_widgets.dart';
-
 import 'package:vinovim/features/profiles/profile_models.dart';
 import 'package:vinovim/features/profiles/profile_repository.dart';
 
@@ -51,7 +50,7 @@ class ProfileAvatar extends StatelessWidget {
   }
 }
 
-/// Choose, create, edit and delete profiles.
+/// "Quem está a ver?": choose a profile; long press (or right click) edits.
 class ProfilesScreen extends ConsumerStatefulWidget {
   const ProfilesScreen({super.key});
 
@@ -60,10 +59,10 @@ class ProfilesScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfilesScreenState extends ConsumerState<ProfilesScreen> {
-  bool _editing = false;
+  bool _managing = false;
 
   Future<void> _select(Profile p) async {
-    if (_editing) {
+    if (_managing) {
       await _openEditor(p);
       return;
     }
@@ -83,47 +82,86 @@ class _ProfilesScreenState extends ConsumerState<ProfilesScreen> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final wide = VvLayout.isWide(context);
     final profiles = ref.watch(profilesProvider);
     final activeId = ref.watch(activeProfileProvider).value?.id;
+    final size = wide ? 150.0 : 92.0;
     return Scaffold(
-      appBar: AppBar(
-        actions: [
-          TextButton.icon(
-            onPressed: () => setState(() => _editing = !_editing),
-            icon: Icon(_editing ? Icons.check_rounded : Icons.edit_rounded),
-            label: Text(_editing ? 'Concluído' : 'Editar'),
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF26104A), VvColors.canvas, VvColors.void_],
+            stops: [0, 0.55, 1],
           ),
-          const SizedBox(width: 12),
-        ],
-      ),
-      body: profiles.when(
-        loading: () => const LoadingView(),
-        error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(profilesProvider)),
-        data: (list) => Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              children: [
-                Text('Quem está a ver?', style: t.headlineLarge, textAlign: TextAlign.center),
-                const SizedBox(height: 36),
-                Wrap(
-                  spacing: 28,
-                  runSpacing: 28,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    for (final p in list)
-                      _ProfileTile(
-                        profile: p,
-                        selected: p.id == activeId,
-                        editing: _editing,
-                        onTap: () => _select(p),
-                      ),
-                    if (list.length < maxProfiles)
-                      _AddTile(onTap: () => _openEditor()),
-                  ],
+        ),
+        child: SafeArea(
+          child: Stack(
+            children: [
+              if (context.canPop())
+                Positioned(
+                  top: 8,
+                  left: 8,
+                  child: IconButton(
+                    tooltip: 'Voltar',
+                    onPressed: () => context.pop(),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
                 ),
-              ],
-            ),
+              profiles.when(
+                loading: () => const LoadingView(),
+                error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(profilesProvider)),
+                data: (list) => Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                    child: Column(
+                      children: [
+                        Image.asset(VvAssets.wordmark, height: wide ? 44 : 32),
+                        SizedBox(height: wide ? 56 : 40),
+                        Text(
+                          _managing ? 'Gerir perfis' : 'Quem está a ver?',
+                          style: (wide ? t.displaySmall : t.headlineMedium)?.copyWith(fontWeight: FontWeight.w600),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          _managing ? 'Escolhe um perfil para o editar' : 'Escolhe um perfil para continuar',
+                          style: t.titleMedium?.copyWith(color: VvColors.textMuted, fontWeight: FontWeight.w400),
+                          textAlign: TextAlign.center,
+                        ),
+                        SizedBox(height: wide ? 56 : 36),
+                        Wrap(
+                          spacing: wide ? 40 : 18,
+                          runSpacing: 28,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            for (final p in list)
+                              _ProfileTile(
+                                profile: p,
+                                size: size,
+                                selected: p.id == activeId,
+                                managing: _managing,
+                                onTap: () => _select(p),
+                                onManage: () => _openEditor(p),
+                              ),
+                            if (list.length < maxProfiles) _AddTile(size: size, onTap: () => _openEditor()),
+                          ],
+                        ),
+                        SizedBox(height: wide ? 64 : 44),
+                        TextButton(
+                          onPressed: () => setState(() => _managing = !_managing),
+                          child: Text(_managing ? 'Concluído' : 'Gerir perfis'),
+                        ),
+                        const SizedBox(height: 4),
+                        if (!_managing)
+                          Text('Mantém premido um perfil para o editar', style: t.bodySmall, textAlign: TextAlign.center),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -131,73 +169,152 @@ class _ProfilesScreenState extends ConsumerState<ProfilesScreen> {
   }
 }
 
-class _ProfileTile extends StatelessWidget {
-  const _ProfileTile({required this.profile, required this.selected, required this.editing, required this.onTap});
+class _ProfileTile extends StatefulWidget {
+  const _ProfileTile({
+    required this.profile,
+    required this.size,
+    required this.selected,
+    required this.managing,
+    required this.onTap,
+    required this.onManage,
+  });
 
   final Profile profile;
+  final double size;
   final bool selected;
-  final bool editing;
+  final bool managing;
   final VoidCallback onTap;
+  final VoidCallback onManage;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: SizedBox(
-            width: 120,
-            child: Column(
-              children: [
-                Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    ProfileAvatar(profile: profile, size: 104, selected: selected),
-                    if (editing)
-                      Container(
-                        width: 104,
-                        height: 104,
-                        decoration: const BoxDecoration(shape: BoxShape.circle, color: VvColors.scrim),
-                        child: const Icon(Icons.edit_rounded, size: 32),
+  State<_ProfileTile> createState() => _ProfileTileState();
+}
+
+class _ProfileTileState extends State<_ProfileTile> {
+  bool _hover = false;
+  bool _focus = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final size = widget.size;
+    final ring = widget.selected || _hover || _focus;
+    return FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      onShowHoverHighlight: (v) => setState(() => _hover = v),
+      onShowFocusHighlight: (v) => setState(() => _focus = v),
+      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
+      child: GestureDetector(
+        onTap: widget.onTap,
+        onLongPress: widget.onManage,
+        onSecondaryTap: widget.onManage,
+        child: SizedBox(
+          width: size + 24,
+          child: Column(
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    padding: const EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: ring ? (_focus ? VvColors.pink : Colors.white) : Colors.transparent,
+                        width: 3,
                       ),
-                  ],
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        ProfileAvatar(profile: widget.profile, size: size),
+                        if (widget.managing)
+                          Container(
+                            width: size,
+                            height: size,
+                            decoration: const BoxDecoration(shape: BoxShape.circle, color: VvColors.scrim),
+                            child: Icon(Icons.edit_rounded, size: size * 0.26),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (widget.profile.isDefault)
+                    Positioned(
+                      right: 2,
+                      bottom: 6,
+                      child: Container(
+                        width: size * 0.24,
+                        height: size * 0.24,
+                        decoration: BoxDecoration(
+                          gradient: VvColors.brand,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: VvColors.canvas, width: 3),
+                        ),
+                        child: Icon(Icons.star_rounded, size: size * 0.13, color: Colors.white),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Text(
+                widget.profile.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.titleMedium?.copyWith(
+                  fontWeight: widget.selected ? FontWeight.w600 : FontWeight.w400,
+                  color: widget.selected ? VvColors.text : VvColors.textMuted,
                 ),
-                const SizedBox(height: 12),
-                Text(profile.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium),
-                if (profile.isKids) Text('Infantil', style: Theme.of(context).textTheme.bodySmall),
-              ],
-            ),
+              ),
+              if (widget.profile.isDefault)
+                Text('PRINCIPAL',
+                    style: t.labelSmall?.copyWith(color: VvColors.pink, letterSpacing: 1.4, fontWeight: FontWeight.w700))
+              else if (widget.profile.isKids)
+                Text('INFANTIL',
+                    style: t.labelSmall?.copyWith(color: VvColors.textFaint, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
+            ],
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 class _AddTile extends StatelessWidget {
-  const _AddTile({required this.onTap});
+  const _AddTile({required this.size, required this.onTap});
 
+  final double size;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'Adicionar perfil',
+        excludeSemantics: true,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
           child: SizedBox(
-            width: 120,
+            width: size + 24,
             child: Column(
               children: [
-                Container(
-                  width: 104,
-                  height: 104,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: VvColors.strokeStrong, width: 2),
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Container(
+                    width: size,
+                    height: size,
+                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x14FFFFFF)),
+                    child: Icon(Icons.add_rounded, size: size * 0.32, color: VvColors.textMuted),
                   ),
-                  child: const Icon(Icons.add_rounded, size: 40, color: VvColors.textMuted),
                 ),
-                const SizedBox(height: 12),
-                Text('Adicionar', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: VvColors.textMuted)),
+                const SizedBox(height: 14),
+                Text('Adicionar perfil',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          color: VvColors.textMuted,
+                          fontWeight: FontWeight.w400,
+                        )),
               ],
             ),
           ),

@@ -72,9 +72,26 @@ abstract final class VvLayout {
   static const double posterWidth = 148;
   static const double wideBreakpoint = 840;
 
+  /// Width of the desktop side navigation.
+  static const double railWidth = 96;
+
+  /// Height of the floating phone navigation bar, margins included.
+  static const double bottomBarSpace = 96;
+
   static bool isWide(BuildContext context) => MediaQuery.sizeOf(context).width >= wideBreakpoint;
 
-  static double hPad(BuildContext context) => isWide(context) ? 40 : 18;
+  static double hPad(BuildContext context) => isWide(context) ? 48 : 18;
+
+  /// Poster width for rows: about six per row on desktop, three on phones.
+  static double posterWidthOf(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (isWide(context)) return ((width - railWidth - 96) / 6.2).clamp(150.0, 240.0);
+    return ((width - 36) / 2.9).clamp(104.0, 150.0);
+  }
+
+  /// Free space at the end of scrolling pages (keeps the last row above the
+  /// floating phone bar).
+  static double endSpace(BuildContext context) => MediaQuery.paddingOf(context).bottom + 40;
 }
 
 /// Section title used above rows and lists.
