@@ -68,7 +68,7 @@ class AddonsScreen extends ConsumerWidget {
           return ReorderableListView.builder(
             padding: EdgeInsets.fromLTRB(VvLayout.hPad(context), 8, VvLayout.hPad(context), 110),
             itemCount: list.length,
-            onReorder: (a, b) => ref.read(addonsProvider.notifier).reorder(a, b),
+            onReorderItem: (a, b) => ref.read(addonsProvider.notifier).reorder(a, b),
             itemBuilder: (_, i) => _AddonCard(key: ValueKey(list[i].transportUrl), addon: list[i]),
           );
         },

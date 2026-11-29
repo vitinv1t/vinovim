@@ -75,8 +75,8 @@ class AddonHttpClient {
     String? search,
   }) async {
     final extra = <String, String>{
-      if (search != null) 'search': search,
-      if (genre != null) 'genre': genre,
+      'search': ?search,
+      'genre': ?genre,
       if (skip > 0) 'skip': '$skip',
     };
     final json = await _get(

@@ -218,12 +218,12 @@ class AddonsController extends AsyncNotifier<List<InstalledAddon>> {
     ]);
   }
 
+  /// Moves the addon at [oldIndex] to [newIndex] (already adjusted for the removal).
   Future<void> reorder(int oldIndex, int newIndex) async {
     final list = [..._current];
     if (oldIndex < 0 || oldIndex >= list.length) return;
-    final target = newIndex > oldIndex ? newIndex - 1 : newIndex;
     final item = list.removeAt(oldIndex);
-    list.insert(target.clamp(0, list.length), item);
+    list.insert(newIndex.clamp(0, list.length), item);
     final renumbered = _renumber(list);
     state = AsyncData(renumbered);
     await _repo.saveOrder(renumbered);
