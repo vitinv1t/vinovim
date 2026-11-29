@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:vinovim/core/theme/vv_colors.dart';
 import 'package:vinovim/core/widgets/vv_widgets.dart';
+import 'package:vinovim/engines/metadata_engine/tmdb_client.dart';
 import 'package:vinovim/engines/metadata_engine/catalog_models.dart';
 import 'package:vinovim/engines/metadata_engine/catalog_repository.dart';
 import 'package:vinovim/features/discover/catalog_components.dart';
@@ -135,10 +136,10 @@ class _HeroCarouselState extends ConsumerState<_HeroCarousel> {
           ),
           if (featured.length > 1)
             Positioned(
-              left: wide ? VvLayout.hPad(context) : 0,
-              right: wide ? null : 0,
+              left: 0,
+              right: 0,
               bottom: wide ? 26 : 12,
-              child: _Dots(count: featured.length, index: _index, onTap: _goTo, center: !wide),
+              child: _Dots(count: featured.length, index: _index, onTap: _goTo),
             ),
         ],
       ),
@@ -156,18 +157,14 @@ class _HeroPage extends ConsumerWidget {
     final wide = VvLayout.isWide(context);
     final t = Theme.of(context).textTheme;
     final inList = ref.watch(isInLibraryProvider(meta.id));
-    final info = [
-      typeSingular(meta.type),
-      ...meta.genres.take(wide ? 3 : 1),
-      ?meta.releaseInfo,
-    ].join('  •  ');
+    final localized = ref.watch(localizedTitleProvider(meta.id)).value;
+    final description = localized?.overview ?? (addonTextMatchesLanguage ? meta.description : null);
     final logo = meta.logo;
     final Widget title = logo != null
         ? SizedBox(
             height: wide ? 120 : 96,
             child: Image.network(
               logo,
-              alignment: wide ? Alignment.centerLeft : Alignment.center,
               webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
               errorBuilder: (_, _, _) => _TitleText(meta.name, wide: wide),
             ),
@@ -193,71 +190,122 @@ class _HeroPage extends ConsumerWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: const [Color(0x80050409), Color(0x00050409), Color(0xB30A0810), VvColors.canvas],
-              stops: wide ? const [0, 0.25, 0.75, 1] : const [0, 0.2, 0.62, 0.96],
+              colors: const [Color(0x99050409), Color(0x00050409), Color(0xB30A0810), VvColors.canvas],
+              stops: wide ? const [0, 0.3, 0.72, 1] : const [0, 0.2, 0.62, 0.96],
             ),
           ),
         ),
-        if (wide)
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [Color(0xD90A0810), Color(0x000A0810)], stops: [0, 0.65]),
-            ),
-          ),
-        if (wide)
-          Positioned(
-            left: VvLayout.hPad(context),
-            bottom: 64,
+        Positioned(
+          left: 24,
+          right: 24,
+          bottom: wide ? 70 : 44,
+          child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 580),
+              constraints: const BoxConstraints(maxWidth: 680),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   title,
-                  const SizedBox(height: 14),
-                  Text(info, style: t.titleSmall?.copyWith(color: VvColors.text)),
-                  if (meta.description != null) ...[
-                    const SizedBox(height: 10),
-                    Text(meta.description!, maxLines: 3, overflow: TextOverflow.ellipsis, style: t.bodyMedium),
+                  const SizedBox(height: 16),
+                  _InfoLine(meta: meta, wide: wide),
+                  if (wide && description != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      description,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: t.bodyMedium?.copyWith(color: VvColors.text, height: 1.5),
+                    ),
                   ],
-                  const SizedBox(height: 22),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 10,
-                    children: [
-                      details,
-                      OutlinedButton.icon(
-                        onPressed: () => ref.read(libraryProvider.notifier).toggle(meta),
-                        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52), shape: const StadiumBorder()),
-                        icon: Icon(inList ? Icons.check_rounded : Icons.add_rounded),
-                        label: Text(inList ? tr('Na minha lista') : tr('Minha lista')),
-                      ),
-                    ],
-                  ),
+                  SizedBox(height: wide ? 24 : 18),
+                  if (wide)
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 12,
+                      runSpacing: 10,
+                      children: [
+                        details,
+                        OutlinedButton.icon(
+                          onPressed: () => ref.read(libraryProvider.notifier).toggle(meta),
+                          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52), shape: const StadiumBorder()),
+                          icon: Icon(inList ? Icons.check_rounded : Icons.add_rounded),
+                          label: Text(inList ? tr('Na minha lista') : tr('Minha lista')),
+                        ),
+                      ],
+                    )
+                  else
+                    details,
                 ],
               ),
             ),
-          )
-        else
-          Positioned(
-            left: 24,
-            right: 24,
-            bottom: 44,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                title,
-                const SizedBox(height: 14),
-                Text(info, textAlign: TextAlign.center, style: t.titleSmall?.copyWith(color: VvColors.text)),
-                const SizedBox(height: 18),
-                details,
-              ],
-            ),
           ),
+        ),
       ],
     );
   }
+}
+
+/// Type badge, year, rating and genres of a featured title.
+class _InfoLine extends StatelessWidget {
+  const _InfoLine({required this.meta, required this.wide});
+
+  final MetaPreview meta;
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) {
+    const style = TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: VvColors.text, height: 1.3);
+    final rating = meta.imdbRating;
+    final genres = meta.genres.take(wide ? 3 : 2).map(genreName).join(', ');
+    final parts = <Widget>[
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          border: Border.all(color: const Color(0x99FFFFFF)),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Text(
+          typeSingular(meta.type).toUpperCase(),
+          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: VvColors.text),
+        ),
+      ),
+      if (meta.releaseInfo != null && meta.releaseInfo!.isNotEmpty) Text(meta.releaseInfo!, style: style),
+      if (rating != null && rating.isNotEmpty)
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.star_rounded, size: 17, color: VvColors.warning),
+            const SizedBox(width: 3),
+            Text(rating, style: style.copyWith(fontWeight: FontWeight.w700)),
+          ],
+        ),
+      if (genres.isNotEmpty) Text(genres, style: style.copyWith(color: VvColors.textMuted)),
+    ];
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 10,
+      runSpacing: 6,
+      children: [
+        for (var i = 0; i < parts.length; i++) ...[
+          if (i > 1) const _Dot(),
+          parts[i],
+        ],
+      ],
+    );
+  }
+}
+
+class _Dot extends StatelessWidget {
+  const _Dot();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 4,
+        height: 4,
+        decoration: const BoxDecoration(color: VvColors.textFaint, shape: BoxShape.circle),
+      );
 }
 
 class _TitleText extends StatelessWidget {
@@ -273,7 +321,7 @@ class _TitleText extends StatelessWidget {
       text,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
-      textAlign: wide ? TextAlign.start : TextAlign.center,
+      textAlign: TextAlign.center,
       style: (wide ? t.displaySmall : t.headlineLarge)?.copyWith(
         shadows: const [Shadow(color: Color(0x99000000), blurRadius: 18)],
       ),
@@ -282,17 +330,15 @@ class _TitleText extends StatelessWidget {
 }
 
 class _Dots extends StatelessWidget {
-  const _Dots({required this.count, required this.index, required this.onTap, required this.center});
+  const _Dots({required this.count, required this.index, required this.onTap});
 
   final int count;
   final int index;
   final ValueChanged<int> onTap;
-  final bool center;
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisAlignment: center ? MainAxisAlignment.center : MainAxisAlignment.start,
-        mainAxisSize: center ? MainAxisSize.max : MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           for (var i = 0; i < count; i++)
             Semantics(
@@ -319,7 +365,7 @@ class _Dots extends StatelessWidget {
       );
 }
 
-/// Singular Portuguese label of a content type ("Filme", "Série").
+/// Singular label of a content type ("Filme", "Série") in the interface language.
 String typeSingular(String type) => switch (type) {
       'movie' => tr('Filme'),
       'series' => tr('Série'),

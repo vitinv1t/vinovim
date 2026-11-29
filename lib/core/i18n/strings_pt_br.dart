@@ -1,2 +1,70 @@
 /// Portuguese (Brazil) texts, keyed by the Portuguese (Portugal) source text.
-const Map<String, String> ptBrStrings = {};
+/// Texts that are the same in both variants are left out and fall back to the
+/// source text.
+const Map<String, String> ptBrStrings = {
+  'Definições': 'Configurações',
+  'Instala o teu primeiro addon para encheres o ecrã inicial com filmes e séries.':
+      'Instale seu primeiro addon para preencher a tela inicial com filmes e séries.',
+  'Instala um addon com catálogos para começares a explorar.': 'Instale um addon com catálogos para começar a explorar.',
+  'Todos os géneros': 'Todos os gêneros',
+  'Nenhum addon instalado permite pesquisar. Instala um addon com catálogos pesquisáveis.':
+      'Nenhum addon instalado permite pesquisar. Instale um addon com catálogos pesquisáveis.',
+  'Escreve pelo menos duas letras para pesquisar, ou explora os catálogos por género.':
+      'Digite pelo menos duas letras para pesquisar ou explore os catálogos por gênero.',
+  'Não encontrámos nada para “{query}”.': 'Não encontramos nada para “{query}”.',
+  'Guardados': 'Salvos',
+  'Ainda não guardaste nada': 'Você ainda não salvou nada',
+  'Usa “Minha lista” num filme ou série para o encontrares aqui.':
+      'Use “Minha lista” em um filme ou série para encontrá-lo aqui.',
+  'O que vires aparece aqui, com o ponto onde paraste.': 'O que você assistir aparece aqui, com o ponto onde parou.',
+  'Vistos recentemente': 'Assistidos recentemente',
+  'Continuar a ver': 'Continuar assistindo',
+  'Remover de “Continuar a ver”?': 'Remover de “Continuar assistindo”?',
+  'A terminar': 'Terminando',
+  'Realização': 'Direção',
+  'Ver agora': 'Assistir agora',
+  'Escolhe uma fonte para reproduzir.': 'Escolha uma fonte para reproduzir.',
+  'Nenhum addon instalado fornece fontes para este título. Instala um addon de fontes em Addons.':
+      'Nenhum addon instalado fornece fontes para este título. Instale um addon de fontes em Addons.',
+  'Experimenta outra fonte.': 'Tente outra fonte.',
+  'Desligadas': 'Desativadas',
+  'Os addons trazem catálogos, detalhes, fontes e legendas. Cola o URL do manifest de um addon para o instalares.':
+      'Os addons trazem catálogos, detalhes, fontes e legendas. Cole a URL do manifest de um addon para instalá-lo.',
+  'Os catálogos e fontes deste addon deixam de aparecer.': 'Os catálogos e fontes deste addon deixarão de aparecer.',
+  'https://exemplo.com/manifest.json': 'https://exemplo.com.br/manifest.json',
+  'Sem ligação ao addon ({error}).': 'Sem conexão com o addon ({error}).',
+  'A tua lista, perfis e progresso sincronizados em todos os dispositivos.':
+      'Sua lista, perfis e progresso sincronizados em todos os dispositivos.',
+  'Palavra-passe': 'Senha',
+  'Escreve um email válido.': 'Digite um e-mail válido.',
+  'Email': 'E-mail',
+  'A palavra-passe precisa de pelo menos 6 caracteres.': 'A senha precisa ter pelo menos 6 caracteres.',
+  'Conta criada. Confirma o teu email e depois entra.': 'Conta criada. Confirme seu e-mail e depois entre.',
+  'Email ou palavra-passe incorretos.': 'E-mail ou senha incorretos.',
+  'Já existe uma conta com este email.': 'Já existe uma conta com este e-mail.',
+  'Confirma primeiro o teu email.': 'Confirme seu e-mail primeiro.',
+  'Esqueci-me da palavra-passe': 'Esqueci minha senha',
+  'Escreve o teu email para recuperares a palavra-passe.': 'Digite seu e-mail para recuperar a senha.',
+  'Enviámos-te um email para definires uma nova palavra-passe.': 'Enviamos um e-mail para você definir uma nova senha.',
+  'Quem está a ver?': 'Quem está assistindo?',
+  'Escolhe um perfil para o editar': 'Escolha um perfil para editar',
+  'Escolhe um perfil para continuar': 'Escolha um perfil para continuar',
+  'Mantém premido um perfil para o editar': 'Mantenha um perfil pressionado para editá-lo',
+  'Apagar': 'Excluir',
+  'Guardar': 'Salvar',
+  'Escreve um nome para o perfil.': 'Digite um nome para o perfil.',
+  'Podes ter no máximo {n} perfis.': 'Você pode ter no máximo {n} perfis.',
+  'O perfil principal não pode ser apagado.': 'O perfil principal não pode ser excluído.',
+  'Entra para sincronizar a tua lista e o progresso.': 'Entre para sincronizar sua lista e o progresso.',
+  'Esta versão funciona só neste dispositivo.': 'Esta versão funciona apenas neste dispositivo.',
+  'Mudar ou gerir perfis': 'Trocar ou gerenciar perfis',
+  'Gerir perfis': 'Gerenciar perfis',
+  'Gerir addons': 'Gerenciar addons',
+  'Retomar onde parei': 'Continuar de onde parei',
+  'Desliga se o vídeo aparecer com falhas.': 'Desative se o vídeo apresentar falhas.',
+  'Apaga o progresso deste perfil.': 'Exclui o progresso deste perfil.',
+  'Idioma da aplicação': 'Idioma do aplicativo',
+  'Sem ligação à internet.': 'Sem conexão com a internet.',
+  'Tentar de novo': 'Tentar novamente',
+  'Sessão terminada.': 'Você saiu da conta.',
+};
